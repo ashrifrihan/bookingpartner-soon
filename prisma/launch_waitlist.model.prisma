@@ -1,0 +1,19 @@
+// Add this model to prisma/schema.prisma (matches migration 20261014090000_launch_waitlist).
+
+/// Pre-launch SMS waitlist from the coming-soon page. Phone stored encrypted.
+model launch_waitlist {
+  id              String    @id @db.Text
+  phoneCiphertext String    @db.Text
+  phoneIv         String    @db.Text
+  phoneAuthTag    String    @db.Text
+  phoneKeyVersion Int       @db.Integer
+  phoneBlindIndex String    @unique @db.Text
+  phoneLast4      String    @db.Text
+  language        String    @default("en") @db.Text
+  source          String    @default("coming_soon") @db.Text
+  consentVersion  String    @db.Text
+  consentAt       DateTime  @db.Timestamp(6)
+  createdAt       DateTime  @db.Timestamp(6)
+  notifiedAt      DateTime? @db.Timestamp(6)
+  optedOutAt      DateTime? @db.Timestamp(6)
+}
