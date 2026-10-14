@@ -36,3 +36,29 @@ Note: the sign-up box needs CONTACT_ENC_KEY_V1 and CONTACT_BLIND_INDEX_KEY set (
 - Copy public/maps/sri-lanka-districts.svg (your district map: Survey Department of Sri Lanka / OCHA via HDX, CC BY-IGO).
 - No extra npm package is needed.
 - Keep the small credit line under the map; the CC BY-IGO licence requires it.
+
+## Google Sheets Integration (Waitlist "Notify Me" Sync)
+
+1. **Create a Google Sheet**:
+   - Go to Google Sheets (https://sheets.google.com).
+   - Create a new Sheet and name it: `BookingPartner Launch Waitlist`.
+   - Keep access restricted to your Google account.
+2. **Set up the Apps Script Webhook**:
+   - In your Google Sheet, click `Extensions > Apps Script`.
+   - Copy the code from `google-sheets-webhook.gs` and paste it into the editor.
+   - Click `Deploy > New deployment`.
+   - Click the gear icon next to "Select type" and choose `Web app`.
+   - Set:
+     - Description: `BookingPartner Waitlist Webhook`
+     - Execute as: `Me`
+     - Who has access: `Anyone`
+   - Click `Deploy` and copy the Web App URL.
+3. **Configure Environment Variables in Vercel / Production**:
+   - In Vercel Project Settings > Environment Variables, add:
+     - `GOOGLE_SHEETS_WEBHOOK_URL` = `<your-copied-web-app-url>`
+     - `GOOGLE_SHEETS_WEBHOOK_SECRET` = `<optional-secret-string>`
+4. **Test Before Publishing**:
+   - Submit a test phone number like `0771234567` on the Coming Soon page.
+   - Verify it appears in your Google Sheet immediately.
+   - Re-submitting the same number will update the timestamp and language without creating duplicates.
+

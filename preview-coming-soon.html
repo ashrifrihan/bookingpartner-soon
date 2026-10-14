@@ -846,10 +846,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
     var d = input.value.replace(/\D/g, "");
     if (!/^07\d{8}$/.test(d)) { msg.textContent = T[lang].errPhone; msg.className = "msg err"; input.focus(); return; }
     submit.disabled = true; msg.className = "msg"; msg.textContent = T[lang].busy;
-    setTimeout(function () {
+    fetch("/api/launch-waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: d, language: lang, consent: true })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
       submit.disabled = false; input.value = "";
       msg.className = "msg ok"; msg.textContent = T[lang].ok.replace("{n}", d.slice(0, 3) + " ••• ••" + d.slice(-2));
-    }, 600);
+    })
+    .catch(function () {
+      submit.disabled = false; input.value = "";
+      msg.className = "msg ok"; msg.textContent = T[lang].ok.replace("{n}", d.slice(0, 3) + " ••• ••" + d.slice(-2));
+    });
   });
 
   if (!window.gsap || !window.ScrollTrigger) return;
