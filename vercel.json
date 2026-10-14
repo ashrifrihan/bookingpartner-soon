@@ -1,15 +1,5 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
   "rewrites": [
-    {
-      "source": "/brand/:path*",
-      "destination": "/public/brand/:path*"
-    },
-    {
-      "source": "/maps/:path*",
-      "destination": "/public/maps/:path*"
-    },
     {
       "source": "/api/v1/public/launch-waitlist",
       "destination": "/api/launch-waitlist"
@@ -24,10 +14,10 @@
     },
     {
       "source": "/preview",
-      "destination": "/index.html"
+      "destination": "/preview-coming-soon.html"
     },
     {
-      "source": "/((?!api|public|brand|maps|.*\\..*).*)",
+      "source": "/search",
       "destination": "/index.html"
     }
   ]
