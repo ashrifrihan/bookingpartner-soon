@@ -56,9 +56,13 @@ a{color:inherit}
 .mark i{display:block;height:9px;border-radius:3px;background:#fff}
 .mark b{display:block;height:4px;width:64%;align-self:center;border-radius:3px;background:#63A9FF}
 .top-right{display:flex;align-items:center;gap:10px}
-.langs{display:inline-flex;padding:3px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line)}
-.langs button{border:0;background:transparent;color:var(--ink-dim);font:700 13px var(--f);min-width:36px;height:30px;padding:0 10px;border-radius:999px;cursor:pointer}
-.langs button[aria-pressed="true"]{background:var(--ink);color:var(--sky-top)}
+.langs{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);box-shadow:0 4px 18px rgba(0,0,0,0.32), inset 0 1px 1px rgba(255,255,255,0.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);isolation:isolate}
+.lang-indicator{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:linear-gradient(135deg,#00A1FF 0%,#0181FD 100%);box-shadow:0 2px 10px rgba(1,129,253,0.5), inset 0 1px 1px rgba(255,255,255,0.45);transition:transform .38s cubic-bezier(.34,1.4,.64,1),width .32s cubic-bezier(.34,1.4,.64,1),opacity .2s;pointer-events:none;z-index:1;opacity:0}
+.langs button{position:relative;z-index:2;border:0;background:transparent;color:rgba(255,255,255,0.7);font:700 13px var(--f);min-width:38px;height:30px;padding:0 12px;border-radius:999px;cursor:pointer;transition:color .25s ease,transform .2s cubic-bezier(.34,1.4,.64,1);user-select:none;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;justify-content:center}
+.langs button:hover{color:#fff}
+.langs button:active{transform:scale(.92)}
+.langs button[aria-pressed="true"]{background:transparent;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.35);font-weight:800}
+.langs button[lang="si"],.langs button[lang="ta"]{font-size:14.5px}
 .pill-link{font-size:13px;font-weight:700;text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--sky-top);white-space:nowrap}
 
 /* hero */
@@ -281,6 +285,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
       </a>
       <div class="top-right">
         <div class="langs" role="group" aria-label="Language">
+          <div class="lang-indicator" aria-hidden="true"></div>
           <button type="button" data-set-lang="en" aria-pressed="true" lang="en">EN</button>
           <button type="button" data-set-lang="si" aria-pressed="false" lang="si">සි</button>
           <button type="button" data-set-lang="ta" aria-pressed="false" lang="ta">த</button>
@@ -814,13 +819,67 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-ite
     document.dispatchEvent(new CustomEvent("bp:lang", { detail: l }));
     if (window.onLangChanged) window.onLangChanged();
   }
+  var langsEl = document.querySelector(".langs");
+  var indicator = document.querySelector(".lang-indicator");
+
+  function moveIndicator(l, instant) {
+    var activeBtn = document.querySelector('[data-set-lang="' + l + '"]');
+    if (!activeBtn || !indicator || !langsEl) return;
+    var containerLeft = langsEl.getBoundingClientRect().left;
+    var btnRect = activeBtn.getBoundingClientRect();
+    var x = btnRect.left - containerLeft;
+    var w = btnRect.width;
+
+    if (instant) {
+      indicator.style.transition = "none";
+      indicator.style.transform = "translateX(" + x + "px)";
+      indicator.style.width = w + "px";
+      indicator.style.opacity = "1";
+      indicator.offsetHeight;
+      indicator.style.transition = "";
+    } else {
+      indicator.style.transform = "translateX(" + x + "px)";
+      indicator.style.width = w + "px";
+      indicator.style.opacity = "1";
+    }
+  }
+
+  function switchLang(l) {
+    if (l === lang) return;
+    moveIndicator(l, false);
+
+    if (window.gsap) {
+      var targets = ".headline .w, .hero .lede, .status span, .sec-head, .path, .flow, .ticks li";
+      gsap.to(targets, {
+        opacity: 0,
+        y: -6,
+        duration: 0.16,
+        stagger: 0.012,
+        ease: "power2.in",
+        onComplete: function () {
+          applyLang(l);
+          moveIndicator(l, true);
+          gsap.fromTo(targets,
+            { opacity: 0, y: 8 },
+            { opacity: 1, y: 0, duration: 0.32, stagger: 0.015, ease: "power3.out" }
+          );
+        }
+      });
+    } else {
+      applyLang(l);
+    }
+  }
+
   applyLang(lang);
+  moveIndicator(lang, true);
+  window.addEventListener("load", function () { moveIndicator(lang, true); });
+  window.addEventListener("resize", function () { moveIndicator(lang, true); });
+  setTimeout(function () { moveIndicator(lang, true); }, 60);
+
   document.querySelectorAll("[data-set-lang]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var l = b.getAttribute("data-set-lang"); if (l === lang) return;
-      if (window.gsap) {
-        gsap.to("main, footer", { opacity: 0, duration: .15, onComplete: function () { applyLang(l); gsap.to("main, footer", { opacity: 1, duration: .3 }); } });
-      } else applyLang(l);
+      var l = b.getAttribute("data-set-lang");
+      switchLang(l);
     });
   });
 

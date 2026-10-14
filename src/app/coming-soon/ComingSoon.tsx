@@ -174,6 +174,15 @@ export default function ComingSoon() {
           </a>
           <div className="top-right">
             <div className="langs" role="group" aria-label="Language">
+              <div
+                className="lang-indicator"
+                aria-hidden="true"
+                style={{
+                  transform: `translateX(${LANGS.indexOf(lang) * 44}px)`,
+                  width: "42px",
+                  opacity: 1,
+                }}
+              />
               {LANGS.map((l) => (
                 <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{LANG_LABEL[l]}</button>
               ))}
