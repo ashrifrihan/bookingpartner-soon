@@ -2,7 +2,7 @@
 // Vercel Serverless Function to handle Launch Waitlist signups and sync with Google Sheets
 
 export default async function handler(req, res) {
-  // CORS support
+  // CORS headers
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS, GET");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -20,7 +20,26 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    let body = req.body;
+    if (!body || typeof body === "string" || Buffer.isBuffer(body)) {
+      if (typeof body === "string") {
+        try { body = JSON.parse(body); } catch (_) { body = {}; }
+      } else if (Buffer.isBuffer(body)) {
+        try { body = JSON.parse(body.toString("utf8")); } catch (_) { body = {}; }
+      } else {
+        // Read stream if body was not pre-parsed
+        body = await new Promise((resolve) => {
+          let chunks = "";
+          req.on("data", (c) => { chunks += c; });
+          req.on("end", () => {
+            try { resolve(JSON.parse(chunks || "{}")); } catch (_) { resolve({}); }
+          });
+          req.on("error", () => resolve({}));
+        });
+      }
+    }
+
+    body = body || {};
     const rawPhone = String(body.phone || "").trim().replace(/\D/g, "");
 
     // Validate Sri Lankan 10-digit mobile number: 07XXXXXXXX
@@ -31,21 +50,19 @@ export default async function handler(req, res) {
     }
 
     const clientIp =
-      req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+      (req.headers["x-forwarded-for"] ? String(req.headers["x-forwarded-for"]).split(",")[0].trim() : null) ||
       req.headers["x-real-ip"] ||
-      req.socket?.remoteAddress ||
+      (req.socket ? req.socket.remoteAddress : "unknown") ||
       "unknown";
 
     const webhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
     const webhookSecret = process.env.GOOGLE_SHEETS_WEBHOOK_SECRET;
 
-    // Format phone nicely: 077 123 4567
     const formattedPhone = `${rawPhone.slice(0, 3)} ${rawPhone.slice(3, 6)} ${rawPhone.slice(6)}`;
     const maskedPhone = `${rawPhone.slice(0, 3)} ••• ••${rawPhone.slice(-2)}`;
 
     let sheetStatus = "not_configured";
 
-    // Forward to Google Sheets Webhook if URL is configured
     if (webhookUrl) {
       try {
         const sheetResponse = await fetch(webhookUrl, {
@@ -66,7 +83,7 @@ export default async function handler(req, res) {
           sheetStatus = "synced";
         } else {
           sheetStatus = "webhook_http_" + sheetResponse.status;
-          console.error("Google Sheets webhook non-200 response:", sheetResponse.status);
+          console.error("Google Sheets webhook error status:", sheetResponse.status);
         }
       } catch (err) {
         sheetStatus = "webhook_error";
@@ -82,6 +99,9 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     console.error("Error in /api/launch-waitlist:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({
+      error: "Internal server error",
+      details: err && err.message ? err.message : String(err)
+    });
   }
 }
