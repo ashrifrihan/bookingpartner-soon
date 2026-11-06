@@ -114,12 +114,14 @@ const HOME_CSS = `
 .route-link::after{content:" \\2192"}
 .also{margin:8px auto 0;max-width:46em;text-align:center;font-size:13px;line-height:1.5;color:var(--faint)}
 .faq{max-width:880px;margin:0 auto;border-top:1px solid var(--line)}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0}
+.faq details{border-bottom:1px solid var(--line);will-change:transform,opacity}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;user-select:none;-webkit-user-select:none}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(19px,1.7vw,23px);letter-spacing:-.01em;line-height:1.3}
-.faq summary::after{content:"+";flex:none;font-size:26px;line-height:1;color:var(--blue);transition:transform .25s ease}
+.faq summary h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(19px,1.7vw,23px);letter-spacing:-.01em;line-height:1.3;transition:color .25s ease,transform .25s cubic-bezier(.16,1,.3,1)}
+.faq summary:hover h3{color:var(--blue);transform:translateX(4px)}
+.faq summary::after{content:"+";flex:none;font-size:26px;line-height:1;color:var(--blue);display:inline-block;transition:transform .35s cubic-bezier(.16,1,.3,1)}
 .faq details[open] summary::after{transform:rotate(45deg)}
+.faq details.is-closing summary::after{transform:rotate(0deg)!important}
 .faq summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
 .faq details p{margin:0 0 24px;max-width:46em;font-size:16px;line-height:1.6;color:var(--ink-2)}
 `;
@@ -282,13 +284,16 @@ h3{font-family:var(--serif);font-weight:400;font-size:clamp(19px,1.8vw,23px);let
 .msg.ok{color:#6EE7B7!important}.msg.err{color:#FDA4AF!important}
 .fine{font-size:13px!important;color:rgba(255,255,255,.55)!important}.fine a{color:rgba(255,255,255,.8)}
 .faq{border-top:1px solid var(--line);max-width:860px;margin-top:10px}
-.faq details{border-bottom:1px solid var(--line)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 0}
+.faq details{border-bottom:1px solid var(--line);will-change:transform,opacity}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 0;user-select:none;-webkit-user-select:none}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary h3{margin:0}
-.faq summary::after{content:"+";flex:none;font-size:26px;line-height:1;color:var(--blue);transition:transform .25s}
+.faq summary h3{margin:0;transition:color .25s ease,transform .25s cubic-bezier(.16,1,.3,1)}
+.faq summary:hover h3{color:var(--blue);transform:translateX(4px)}
+.faq summary::after{content:"+";flex:none;font-size:26px;line-height:1;color:var(--blue);display:inline-block;transition:transform .35s cubic-bezier(.16,1,.3,1)}
 .faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{margin:0 0 22px}
+.faq details.is-closing summary::after{transform:rotate(0deg)!important}
+.faq summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+.faq details p{margin:0 0 22px;line-height:1.6}
 .also{font-size:13px;color:var(--faint)!important;margin-top:22px!important}
 .more{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:14px 0 0}
 .foot{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--muted)}
@@ -424,6 +429,8 @@ ${fontLink}
 
 <footer class="foot"><div class="wrap"><span>${esc(t.fCopy)}</span><span>bookingpartner.lk</span></div></footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script type="application/json" id="nstr">${json(strings)}</script>
 <script>
 (function () {
@@ -446,6 +453,102 @@ ${fontLink}
       })
       .catch(function () { b.disabled = false; m.className = "msg err"; m.textContent = S.errSave; });
   });
+
+  // Smooth FAQ accordion open / close animation
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hasGsap = typeof gsap !== "undefined";
+
+  document.querySelectorAll(".faq details").forEach(function (detail) {
+    var summary = detail.querySelector("summary");
+    var p = detail.querySelector("p");
+    if (!summary || !p) return;
+
+    var isClosing = false;
+    var isExpanding = false;
+
+    summary.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (!hasGsap || reduce) {
+        detail.open = !detail.open;
+        return;
+      }
+
+      if (isClosing || !detail.open) {
+        if (isClosing) {
+          gsap.killTweensOf(p);
+          isClosing = false;
+          detail.classList.remove("is-closing");
+        }
+        detail.open = true;
+        isExpanding = true;
+        var fullHeight = p.scrollHeight;
+        gsap.fromTo(p,
+          { height: 0, opacity: 0, overflow: "hidden" },
+          {
+            height: fullHeight,
+            opacity: 1,
+            duration: 0.38,
+            ease: "power2.out",
+            onComplete: function () {
+              gsap.set(p, { clearProps: "height,overflow" });
+              isExpanding = false;
+              if (window.ScrollTrigger) ScrollTrigger.refresh();
+            }
+          }
+        );
+      } else if (isExpanding || detail.open) {
+        if (isExpanding) {
+          gsap.killTweensOf(p);
+          isExpanding = false;
+        }
+        isClosing = true;
+        detail.classList.add("is-closing");
+        var startHeight = p.offsetHeight;
+        gsap.fromTo(p,
+          { height: startHeight, opacity: 1, overflow: "hidden" },
+          {
+            height: 0,
+            opacity: 0,
+            duration: 0.3,
+            ease: "power2.inOut",
+            onComplete: function () {
+              detail.open = false;
+              detail.classList.remove("is-closing");
+              gsap.set(p, { clearProps: "all" });
+              isClosing = false;
+              if (window.ScrollTrigger) ScrollTrigger.refresh();
+            }
+          }
+        );
+      }
+    });
+  });
+
+  if (hasGsap && window.ScrollTrigger && !reduce) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.from("#faq h2", {
+      y: 30,
+      opacity: 0,
+      duration: 0.8,
+      ease: "power3.out",
+      scrollTrigger: { trigger: "#faq", start: "top 88%" }
+    });
+    gsap.from("#faq .faq details", {
+      y: 32,
+      opacity: 0,
+      duration: 0.85,
+      stagger: 0.07,
+      ease: "power3.out",
+      scrollTrigger: { trigger: "#faq .faq", start: "top 88%" }
+    });
+    gsap.from("#faq .also", {
+      y: 18,
+      opacity: 0,
+      duration: 0.8,
+      ease: "power3.out",
+      scrollTrigger: { trigger: "#faq .also", start: "top 95%" }
+    });
+  }
 })();
 </script>
 </body>

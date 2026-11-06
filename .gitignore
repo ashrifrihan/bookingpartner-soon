@@ -6,3 +6,4 @@ Thumbs.db
 
 # full-size originals of the page images (optimised WebP copies live in images/ and public/images/)
 source-images/
+.claude/
