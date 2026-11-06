@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://bookingpartner.lk/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/akkaraipattu-to-colombo/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
+  </url>
+</urlset>

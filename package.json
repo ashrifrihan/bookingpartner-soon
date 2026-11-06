@@ -5,6 +5,7 @@
   "type": "module",
   "description": "BookingPartner.lk Coming Soon & Launch Waitlist",
   "scripts": {
-    "start": "npx serve ."
+    "start": "npx serve .",
+    "build:pages": "node scripts/build-pages.mjs"
   }
 }

@@ -1,0 +1,504 @@
+// Build the SEO pages for BookingPartner.lk.
+//
+//   npm run build:pages
+//
+// Re-runnable. index.html is the design source (English). Every run:
+//   1. adds or refreshes the SEO parts in index.html (head tags, FAQ, route link,
+//      footer links, i18n keys, URL-per-language code). Each part sits between
+//      <!--seo:name--> / /*seo:name*/ markers, so a redesign that drops them is fine:
+//      just run this again.
+//   2. pre-renders /si/ and /ta/ copies with the text already in the HTML
+//   3. builds the Akkaraipattu–Colombo route page in all three languages
+//   4. writes sitemap.xml and TRANSLATION-REVIEW.md
+// Every page is written to the project root and to public/ (both are deployed).
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as C from "./seo-content.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
+const written = [];
+function write(p, s, { publicCopy = true } = {}) {
+  for (const base of publicCopy ? ["", "public/"] : [""]) {
+    const f = path.join(ROOT, base, p);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, s);
+    written.push(base + p);
+  }
+}
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const json = (o) => JSON.stringify(o, null, 1).replace(/</g, "\\u003c");
+const prefix = (l) => (l === "en" ? "/" : `/${l}/`);
+const homeUrl = (l) => C.SITE + prefix(l);
+const routeUrl = (l) => C.SITE + prefix(l) + C.ROUTE_SLUG;
+const today = new Date().toISOString().slice(0, 10);
+
+/* ---------------- marker helpers ---------------- */
+function upsert(html, name, content, insert, js = false) {
+  const open = js ? `/*seo:${name}*/` : `<!--seo:${name}-->`;
+  const close = js ? `/*/seo:${name}*/` : `<!--/seo:${name}-->`;
+  const block = open + content + close;
+  const i = html.indexOf(open);
+  if (i >= 0) {
+    const j = html.indexOf(close, i);
+    return html.slice(0, i) + block + html.slice(j + close.length);
+  }
+  const out = insert(html, block);
+  if (out === html) throw new Error(`build-pages: could not find where to put "${name}" in index.html (the design changed). Update the anchor in scripts/build-pages.mjs.`);
+  return out;
+}
+const after = (re) => (h, b) => h.replace(re, (m) => m + b);
+const before = (re) => (h, b) => h.replace(re, (m) => b + m);
+
+/* ---------------- shared head ---------------- */
+function headTags({ lang, title, desc, url, alt, jsonld, ogAlt }) {
+  const img = `${C.SITE}/images/og-cover.jpg`;
+  return `
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="${url}">
+${C.LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${alt(l)}">`).join("\n")}
+<link rel="alternate" hreflang="x-default" href="${alt("en")}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BookingPartner.lk">
+<meta property="og:locale" content="${C.OG_LOCALE[lang]}">
+${C.LANGS.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${C.OG_LOCALE[l]}">`).join("\n")}
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(ogAlt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${img}">
+<script type="application/ld+json">${json(jsonld)}</script>
+`;
+}
+const ORG = {
+  "@type": "Organization", "@id": C.SITE + "/#org", name: "BookingPartner.lk", url: C.SITE + "/",
+  logo: C.SITE + "/brand/bookingpartner-app-icon-512.png",
+  description: "Online bus seat booking platform for Sri Lanka, for passengers, bus counters and bus owners.",
+  areaServed: { "@type": "Country", name: "Sri Lanka" },
+  parentOrganization: { "@type": "Organization", name: "Nexzoa" },
+  contactPoint: { "@type": "ContactPoint", telephone: C.PHONE_INTL, contactType: "sales", areaServed: "LK", availableLanguage: ["English", "Sinhala", "Tamil"] },
+};
+const WEBSITE = { "@type": "WebSite", "@id": C.SITE + "/#website", name: "BookingPartner.lk", url: C.SITE + "/", inLanguage: C.LANGS, publisher: { "@id": C.SITE + "/#org" } };
+const faqLd = (id, lang, list) => ({ "@type": "FAQPage", "@id": id, inLanguage: lang, mainEntity: list.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+
+/* ================================================================== */
+/* 1. Home page: inject SEO into index.html                           */
+/* ================================================================== */
+let src = read("index.html");
+
+function setHead(html, inner) {
+  html = html.replace(/<!--seo:head-->[\s\S]*?<!--\/seo:head-->\n?/, "");
+  html = html
+    .replace(/<title>[\s\S]*?<\/title>\s*/g, "")
+    .replace(/<meta name="(description|robots|twitter:[^"]+)"[^>]*>\s*/g, "")
+    .replace(/<meta property="og:[^"]+"[^>]*>\s*/g, "")
+    .replace(/<link rel="(canonical|alternate)"[^>]*>\s*/g, "")
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, "");
+  const out = html.replace(/<meta name="viewport"[^>]*>\n?/, (m) => m + "<!--seo:head-->" + inner + "<!--/seo:head-->\n");
+  if (out === html) throw new Error("build-pages: no <meta name=\"viewport\"> in the page head");
+  return out;
+}
+
+const HOME_CSS = `
+.route-link-wrap{margin:18px 0 0;text-align:center}
+.route-link{font-weight:600;font-size:15px;color:var(--gold-deep);text-decoration:underline;text-underline-offset:4px}
+.route-link::after{content:" \\2192"}
+.also{margin:8px auto 0;max-width:46em;text-align:center;font-size:13px;line-height:1.5;color:var(--faint)}
+.faq{max-width:880px;margin:0 auto;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(19px,1.7vw,23px);letter-spacing:-.01em;line-height:1.3}
+.faq summary::after{content:"+";flex:none;font-size:26px;line-height:1;color:var(--blue);transition:transform .25s ease}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+.faq details p{margin:0 0 24px;max-width:46em;font-size:16px;line-height:1.6;color:var(--ink-2)}
+`;
+
+const E = C.HOME_KEYS.en;
+const homeFaqItems = C.HOME_FAQ.en.map(([q, a], i) =>
+  `\n          <details><summary><h3 data-i18n="q${i + 1}">${esc(q)}</h3></summary><p data-i18n="a${i + 1}">${esc(a)}</p></details>`).join("");
+const HOME_FAQ_HTML = `
+    <section class="sec" id="faq" aria-labelledby="faq-title" style="padding-top:0">
+      <div class="wrap">
+        <div class="center" style="margin-bottom:clamp(36px,5vw,64px)">
+          <h2 class="h2 reveal" id="faq-title" data-i18n-html="faqTitle">${E.faqTitle}</h2>
+          <p class="lede" data-i18n="faqSub">${esc(E.faqSub)}</p>
+        </div>
+        <div class="faq">${homeFaqItems}
+        </div>
+      </div>
+    </section>
+  `;
+
+const i18nPatch = {};
+for (const l of C.LANGS) {
+  i18nPatch[l] = { ...C.HOME_KEYS[l] };
+  C.HOME_FAQ[l].forEach(([q, a], i) => { i18nPatch[l]["q" + (i + 1)] = q; i18nPatch[l]["a" + (i + 1)] = a; });
+}
+
+src = src.replace(/<html[^>]*>/, '<html lang="en" data-page-lang="en">');
+src = upsert(src, "css", HOME_CSS, before(/<\/style>/), true);
+src = upsert(src, "routes",
+  `\n        <p class="route-link-wrap"><a class="route-link" href="/${C.ROUTE_SLUG}" data-i18n="routeLink">${esc(E.routeLink)}</a></p>` +
+  `\n        <p class="also" data-i18n="alsoCalled">${esc(E.alsoCalled)}</p>\n        `,
+  after(/<p class="routes-note"[^>]*>[\s\S]*?<\/p>/));
+src = upsert(src, "faq", HOME_FAQ_HTML, before(/<\/main>/));
+src = upsert(src, "foot",
+  `<a href="#faq" data-i18n="navFaq">${esc(E.navFaq)}</a><a href="/${C.ROUTE_SLUG}" data-i18n="routeShort">${esc(E.routeShort)}</a>`,
+  (h, b) => h.replace(/(<nav aria-label="Travellers">[\s\S]*?)(<\/nav>)/, (m, a, c) => a + b + c));
+src = upsert(src, "i18n",
+  `\n  (function (x) { for (var l in x) for (var k in x[l]) if (T[l]) T[l][k] = x[l][k]; })(${JSON.stringify(i18nPatch, null, 0)});\n  `,
+  before(/window\.BP_T = T;/), true);
+src = upsert(src, "langinit", `
+  // Each language has its own crawlable URL: / (English), /si/, /ta/.
+  var LANG_PATH = { en: "/", si: "/si/", ta: "/ta/" };
+  var pageLang = document.documentElement.getAttribute("data-page-lang") || "en";
+  lang = pageLang;
+  if (pageLang === "en") {
+    try { var saved = localStorage.getItem("bp-lang"); if (saved && T[saved]) lang = saved; } catch (e) {}
+    try { var qLang = new URLSearchParams(location.search).get("lang"); if (qLang && T[qLang]) lang = qLang; } catch (e) {}
+  }
+  function syncUrl(l) {
+    try {
+      if (!/^\\/((si|ta)\\/?)?(index\\.html)?$/.test(location.pathname)) return; // leave /preview, /coming-soon alone
+      var p = LANG_PATH[l];
+      if (location.pathname !== p || location.search) history.replaceState(null, "", p + location.hash);
+    } catch (e) {}
+  }
+  `, (h, b) => h.replace('try { var saved = localStorage.getItem("bp-lang"); if (saved && T[saved]) lang = saved; } catch (e) {}', b), true);
+src = upsert(src, "apply", ` if (t.metaTitle) document.title = t.metaTitle; syncUrl(l); `,
+  after(/try \{ localStorage\.setItem\("bp-lang", l\); \} catch \(e\) \{\}/), true);
+
+// T dictionary, evaluated from the page itself (includes the patch above)
+const tStart = src.indexOf("var T = ");
+const tEnd = src.indexOf("window.BP_T = T;");
+const T = new Function(src.slice(tStart, tEnd) + "\nreturn T;")();
+
+function homeHead(l) {
+  const t = T[l];
+  return headTags({
+    lang: l, title: t.metaTitle, desc: t.metaDesc, url: homeUrl(l), alt: homeUrl,
+    ogAlt: t.metaTitle,
+    jsonld: { "@context": "https://schema.org", "@graph": [ORG, WEBSITE,
+      { "@type": "WebPage", "@id": homeUrl(l) + "#page", url: homeUrl(l), name: t.metaTitle, description: t.metaDesc, inLanguage: l, isPartOf: { "@id": C.SITE + "/#website" } },
+      faqLd(homeUrl(l) + "#faq", l, C.HOME_FAQ[l])] },
+  });
+}
+
+function prerender(html, l) {
+  const t = T[l];
+  html = html.replace(/<html[^>]*>/, `<html lang="${l}" data-page-lang="${l}">`);
+  html = html.replace(/<([a-zA-Z][\w-]*)(\s[^>]*?)?\sdata-i18n="([^"]+)"([^>]*)>([\s\S]*?)<\/\1>/g,
+    (m, tag, a1 = "", key, a2) => (t[key] != null ? `<${tag}${a1} data-i18n="${key}"${a2}>${esc(t[key])}</${tag}>` : m));
+  html = html.replace(/<([a-zA-Z][\w-]*)(\s[^>]*?)?\sdata-i18n-html="([^"]+)"([^>]*)>([\s\S]*?)<\/\1>/g,
+    (m, tag, a1 = "", key, a2) => (t[key] != null ? `<${tag}${a1} data-i18n-html="${key}"${a2}>${t[key]}</${tag}>` : m));
+  html = html.replace(/<[^>]*\sdata-i18n-ph="([^"]+)"[^>]*>/g,
+    (m, key) => (t[key] != null ? m.replace(/placeholder="[^"]*"/, `placeholder="${esc(t[key])}"`) : m));
+  html = html.replace(/(data-set-lang="(\w+)" aria-pressed=")(true|false)"/g, (m, p, bl) => `${p}${bl === l}"`);
+  html = html.replace(/(id="site" data-lang=")\w+"/, `$1${l}"`);
+  html = html.replace(/href="\/bus\//g, `href="/${l}/bus/`);
+  return html;
+}
+
+src = setHead(src, homeHead("en"));
+write("index.html", src);
+write("preview-coming-soon.html", src, { publicCopy: false });
+for (const l of ["si", "ta"]) write(`${l}/index.html`, setHead(prerender(src, l), homeHead(l)));
+
+/* ================================================================== */
+/* 2. Route page: Akkaraipattu to Colombo                             */
+/* ================================================================== */
+const rootVars = (src.match(/:root\{[\s\S]*?\n\}/) || [":root{}"])[0];
+const satoshi = (src.match(/@font-face\{font-family:"Satoshi"[^\n]*/g) || []).join("\n");
+const fontLink = (src.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/) || [""])[0];
+
+const ROUTE_CSS = `
+${satoshi}
+${rootVars}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:500;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--gold-deep)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:clamp(16px,4vw,48px)}
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand img{height:24px;width:auto;display:block}
+.top-r{display:flex;align-items:center;gap:10px}
+.langs{display:inline-flex;padding:4px;border-radius:999px;background:var(--cream);border:1px solid var(--line)}
+.langs a{min-width:36px;height:30px;padding:0 10px;border-radius:999px;display:grid;place-items:center;font:700 13px var(--sans);color:var(--ink-2);text-decoration:none}
+.langs a[aria-current="page"]{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:700 15px var(--sans);text-decoration:none;border:0;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,var(--gold) 0%,#3B82F6 100%);color:#fff}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.top .btn{min-height:40px;padding:0 16px;font-size:13.5px}
+.crumbs{font-size:13px;color:var(--muted);padding-top:22px}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.crumbs li+li::before{content:"›";margin-right:6px;color:var(--faint)}
+.crumbs a{color:var(--muted)}
+.hero{padding:clamp(28px,5vw,64px) 0 clamp(36px,5vw,56px)}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep);background:var(--cream);border-radius:999px;padding:7px 14px}
+h1{font-family:var(--serif);font-weight:400;letter-spacing:-.03em;line-height:1.04;font-size:clamp(2.4rem,6vw,4.6rem);margin:18px 0 16px;text-wrap:balance}
+.lede{font-size:clamp(16px,1.4vw,19px);color:var(--ink-2);max-width:40em;margin:0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:30px 0 26px;padding:0;list-style:none}
+.facts li{background:var(--cream);border-radius:18px;padding:16px 18px}
+.facts b{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.facts span{font-family:var(--serif);font-size:clamp(17px,1.6vw,20px);line-height:1.3;overflow-wrap:anywhere}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.sec{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-weight:400;letter-spacing:-.025em;line-height:1.1;font-size:clamp(1.8rem,3.6vw,2.7rem);margin:0 0 14px;text-wrap:balance}
+h3{font-family:var(--serif);font-weight:400;font-size:clamp(19px,1.8vw,23px);letter-spacing:-.01em;line-height:1.25;margin:0 0 8px}
+.sec p{max-width:46em;color:var(--ink-2);margin:0 0 14px}
+.ticks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px;max-width:40em}
+.ticks li{position:relative;padding-left:28px;color:var(--ink-2)}
+.ticks li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:50%;border:2px solid var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+.card{background:var(--cream);border-radius:22px;padding:22px}
+.card p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:10px 0 0}
+.chips li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.steps li{counter-increment:s;background:var(--cream);border-radius:22px;padding:22px}
+.steps li::before{content:"0" counter(s);display:block;font-size:13px;font-weight:700;color:var(--gold-deep);margin-bottom:10px}
+.steps p{margin:0}
+.note{font-size:15px;color:var(--muted)!important;margin-top:16px!important}
+.notify{background:var(--black);color:#fff;border-radius:28px;padding:clamp(26px,5vw,52px);margin:clamp(40px,6vw,72px) 0}
+.notify h2{color:#fff}.notify p{color:rgba(255,255,255,.75)}
+.form{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;max-width:560px}
+.field{flex:1 1 240px;display:flex;align-items:center;background:#fff;border-radius:999px;padding:0 6px 0 18px;min-height:52px}
+.field span{color:var(--muted);font-weight:700;margin-right:8px}
+.field input{flex:1;border:0;outline:0;font:600 17px var(--sans);color:var(--ink);background:transparent;min-width:0;height:48px}
+.msg{min-height:1.5em;margin:10px 0 0!important;font-size:14.5px}
+.msg.ok{color:#6EE7B7!important}.msg.err{color:#FDA4AF!important}
+.fine{font-size:13px!important;color:rgba(255,255,255,.55)!important}.fine a{color:rgba(255,255,255,.8)}
+.faq{border-top:1px solid var(--line);max-width:860px;margin-top:10px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px 0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary h3{margin:0}
+.faq summary::after{content:"+";flex:none;font-size:26px;line-height:1;color:var(--blue);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 22px}
+.also{font-size:13px;color:var(--faint)!important;margin-top:22px!important}
+.more{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:14px 0 0}
+.foot{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--muted)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media (max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.top .btn{display:none}}
+@media (max-width:440px){.facts{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+`;
+
+function routePage(l) {
+  const r = C.ROUTE[l], t = T[l], home = prefix(l);
+  const url = routeUrl(l);
+  const list = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+  const cards = (a) => a.map(([h, p]) => `<article class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join("\n          ");
+  const strings = { lang: l, errPhone: t.errPhone, busy: t.busy, ok: t.ok, errRate: t.errRate, errSave: t.errSave };
+  const jsonld = { "@context": "https://schema.org", "@graph": [ORG, WEBSITE,
+    { "@type": "WebPage", "@id": url + "#page", url, name: r.title, description: r.desc, inLanguage: l, isPartOf: { "@id": C.SITE + "/#website" }, breadcrumb: { "@id": url + "#crumbs" } },
+    { "@type": "BreadcrumbList", "@id": url + "#crumbs", itemListElement: [
+      { "@type": "ListItem", position: 1, name: r.crumbHome, item: homeUrl(l) },
+      { "@type": "ListItem", position: 2, name: r.crumbHere, item: url }] },
+    faqLd(url + "#faq", l, r.faq)] };
+
+  return `<!DOCTYPE html>
+<html lang="${l}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--seo:head-->${headTags({ lang: l, title: r.title, desc: r.desc, url, alt: routeUrl, jsonld, ogAlt: r.h1 })}<!--/seo:head-->
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="192x192" href="/brand/bookingpartner-app-icon-192.png">
+<link rel="apple-touch-icon" href="/brand/bookingpartner-app-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${fontLink}
+<style>${ROUTE_CSS}</style>
+</head>
+<body>
+<!-- Generated by scripts/build-pages.mjs from scripts/seo-content.mjs. Edit those, not this file. -->
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="${home}"><img src="/brand/bookingpartner-logo-on-light.svg" alt="BookingPartner.lk" width="1972" height="260"></a>
+    <div class="top-r">
+      <nav class="langs" aria-label="Language">
+        ${C.LANGS.map((x) => `<a href="${prefix(x)}${C.ROUTE_SLUG}" hreflang="${x}" lang="${x}"${x === l ? ' aria-current="page"' : ""}>${C.LANG_SHORT[x]}</a>`).join("")}
+      </nav>
+      <a class="btn pri" href="#notify">${esc(t.navNotify)}</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${home}">${esc(r.crumbHome)}</a></li><li aria-current="page">${esc(r.crumbHere)}</li></ol></nav>
+
+  <section class="hero">
+    <span class="eyebrow">${esc(r.eyebrow)}</span>
+    <h1>${esc(r.h1)}</h1>
+    <p class="lede">${esc(r.lede)}</p>
+    <ul class="facts">
+      ${r.facts.map(([k, v]) => `<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join("\n      ")}
+    </ul>
+    <div class="ctas">
+      <a class="btn pri" href="#notify">${esc(t.navNotify)}</a>
+      <a class="btn alt" href="tel:${C.PHONE_INTL}">${esc(r.ctaOwner)}</a>
+    </div>
+  </section>
+
+  <section class="sec" id="times">
+    <h2>${esc(r.timesH)}</h2>
+    <p>${esc(r.timesP)}</p>
+    <ul class="ticks">${list(r.timesList)}</ul>
+  </section>
+
+  <section class="sec" id="roads">
+    <h2>${esc(r.roadsH)}</h2>
+    <p>${esc(r.roadsP)}</p>
+    <div class="grid">
+          ${cards(r.roads)}
+    </div>
+  </section>
+
+  <section class="sec" id="stops">
+    <h2>${esc(r.stopsH)}</h2>
+    <div class="grid">
+      <article class="card"><h3>${esc(r.stopsEastT)}</h3><p>${esc(r.stopsEastP)}</p><ul class="chips">${list(r.towns)}</ul></article>
+      <article class="card"><h3>${esc(r.stopsCmbT)}</h3><p>${esc(r.stopsCmbP)}</p></article>
+    </div>
+  </section>
+
+  <section class="sec" id="students">
+    <h2>${esc(r.studentsH)}</h2>
+    <p>${esc(r.studentsP)}</p>
+    <div class="grid">
+          ${cards(r.campuses)}
+    </div>
+    <p class="note">${esc(r.studentsNote)}</p>
+  </section>
+
+  <section class="sec" id="how">
+    <h2>${esc(r.howH)}</h2>
+    <ol class="steps">${r.steps.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ol>
+    <p class="note">${esc(r.howNote)}</p>
+  </section>
+
+  <section class="sec" id="fees">
+    <h2>${esc(r.feesH)}</h2>
+    ${r.feesP.map((p) => `<p>${esc(p)}</p>`).join("\n    ")}
+  </section>
+
+  <section class="notify" id="notify">
+    <h2>${esc(r.notifyH)}</h2>
+    <p>${esc(t.aBody)}</p>
+    <form class="form" id="nform" novalidate>
+      <label class="field" for="nphone"><span>+94</span><input id="nphone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="077 123 4567" maxlength="12" aria-label="${esc(t.eaLabel)}"></label>
+      <button class="btn pri" type="submit" id="nsubmit">${esc(t.eaButton)}</button>
+    </form>
+    <p class="msg" id="nmsg" role="status" aria-live="polite"></p>
+    <p class="fine">${esc(t.aFine)} <a href="https://bookingpartner.lk/privacy-policy" target="_blank" rel="noopener">${esc(t.privacy)}</a></p>
+  </section>
+
+  <section class="sec" id="faq">
+    <h2>${esc(r.faqH)}</h2>
+    <div class="faq">
+      ${r.faq.map(([q, a]) => `<details><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join("\n      ")}
+    </div>
+    <p class="also">${esc(r.alsoCalled)}</p>
+  </section>
+
+  <section class="sec">
+    <h2>${esc(r.moreH)}</h2>
+    <ul class="more">${r.links.map(([txt, hash]) => `<li><a class="btn alt" href="${home}${hash}">${esc(txt)}</a></li>`).join("")}</ul>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>${esc(t.fCopy)}</span><span>bookingpartner.lk</span></div></footer>
+
+<script type="application/json" id="nstr">${json(strings)}</script>
+<script>
+(function () {
+  var f = document.getElementById("nform"), i = document.getElementById("nphone"), m = document.getElementById("nmsg"), b = document.getElementById("nsubmit");
+  var S = JSON.parse(document.getElementById("nstr").textContent);
+  i.addEventListener("input", function () { i.value = i.value.replace(/[^\\d ]/g, "").slice(0, 12); if (m.className.indexOf("err") > -1) { m.textContent = ""; m.className = "msg"; } });
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = i.value.replace(/\\D/g, "");
+    if (/^7\\d{8}$/.test(d)) d = "0" + d;
+    if (!/^07\\d{8}$/.test(d)) { m.textContent = S.errPhone; m.className = "msg err"; i.focus(); return; }
+    b.disabled = true; m.className = "msg"; m.textContent = S.busy;
+    var masked = d.slice(0, 3) + " ••• ••" + d.slice(-2);
+    fetch("/api/launch-waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: d, language: S.lang, consent: true }) })
+      .then(function (r) {
+        b.disabled = false;
+        if (r.status === 429) { m.className = "msg err"; m.textContent = S.errRate; return; }
+        if (!r.ok) throw new Error(r.status);
+        i.value = ""; m.className = "msg ok"; m.textContent = S.ok.replace("{n}", masked);
+      })
+      .catch(function () { b.disabled = false; m.className = "msg err"; m.textContent = S.errSave; });
+  });
+})();
+</script>
+</body>
+</html>
+`;
+}
+for (const l of C.LANGS) write(`${l === "en" ? "" : l + "/"}${C.ROUTE_SLUG}index.html`, routePage(l));
+
+/* ================================================================== */
+/* 3. sitemap.xml                                                      */
+/* ================================================================== */
+const group = (fn) => C.LANGS.map((l) => `  <url>
+    <loc>${fn(l)}</loc>
+    <lastmod>${today}</lastmod>
+${C.LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${fn(x)}"/>`).join("\n")}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${fn("en")}"/>
+  </url>`).join("\n");
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${group(homeUrl)}
+${group(routeUrl)}
+</urlset>
+`);
+
+/* ================================================================== */
+/* 4. TRANSLATION-REVIEW.md (for the native-speaker check)            */
+/* ================================================================== */
+const cell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+const rows = [];
+const add = (area, key, get) => rows.push(`| ${area} | ${key} | ${C.LANGS.map((l) => cell(get(l))).join(" | ")} |`);
+for (const key of Object.keys(T.en)) add("Home page", key, (l) => T[l][key]);
+for (const key of Object.keys(C.ROUTE.en)) {
+  const v = C.ROUTE.en[key];
+  if (typeof v === "string") add("Route page", key, (l) => C.ROUTE[l][key]);
+  else v.forEach((item, i) => {
+    if (Array.isArray(item)) item.forEach((_, j) => add("Route page", `${key}[${i + 1}].${j === 0 ? "title" : "text"}`, (l) => C.ROUTE[l][key][i][j]));
+    else add("Route page", `${key}[${i + 1}]`, (l) => C.ROUTE[l][key][i]);
+  });
+}
+fs.writeFileSync(path.join(ROOT, "TRANSLATION-REVIEW.md"), `# Translation review: Sinhala and Tamil
+
+Generated by \`npm run build:pages\` on ${today}. Every Sinhala and Tamil string on the site, next to the English.
+
+**For the reviewer:** read each row. If the Sinhala or Tamil is wrong, unnatural, or not how people in the
+Eastern Province would say it, write the better wording in the last column. Keep place names in the spelling
+locals use. Search-friendly wording (how people actually type) matters more than formal grammar.
+
+**After review:** home-page FAQ and route-page text live in \`scripts/seo-content.mjs\`; the rest of the home page
+lives in the \`T\` dictionary inside \`index.html\`. Edit there, then run \`npm run build:pages\`.
+
+| Area | Key | English | Sinhala | Tamil | Reviewer fix |
+|---|---|---|---|---|---|
+${rows.map((r) => r + "  |").join("\n")}
+`);
+
+console.log("Wrote:\n  " + written.join("\n  ") + "\n  TRANSLATION-REVIEW.md");
