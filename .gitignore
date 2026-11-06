@@ -3,3 +3,6 @@ node_modules/
 .env*.local
 .DS_Store
 Thumbs.db
+
+# full-size originals of the page images (optimised WebP copies live in images/ and public/images/)
+source-images/
