@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://bookingpartner.lk/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/"/>
     <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/"/>
     <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/"/>
@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://bookingpartner.lk/si/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/"/>
     <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/"/>
     <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/"/>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://bookingpartner.lk/ta/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/"/>
     <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/"/>
     <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/"/>
@@ -26,7 +26,7 @@
   </url>
   <url>
     <loc>https://bookingpartner.lk/bus/akkaraipattu-to-colombo/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
     <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/"/>
     <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/"/>
@@ -34,7 +34,7 @@
   </url>
   <url>
     <loc>https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
     <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/"/>
     <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/"/>
@@ -42,10 +42,226 @@
   </url>
   <url>
     <loc>https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
     <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/akkaraipattu-to-colombo/"/>
     <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/akkaraipattu-to-colombo/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/akkaraipattu-to-colombo/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-akkaraipattu/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-akkaraipattu/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-akkaraipattu/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-akkaraipattu/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-akkaraipattu/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-akkaraipattu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-akkaraipattu/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-kalmunai/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-kalmunai/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-kalmunai/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-kalmunai/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-kalmunai/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-kalmunai/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-kalmunai/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/kalmunai-to-colombo/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/kalmunai-to-colombo/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/kalmunai-to-colombo/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/kalmunai-to-colombo/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/kalmunai-to-colombo/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/kalmunai-to-colombo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/kalmunai-to-colombo/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-jaffna/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-jaffna/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-jaffna/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-jaffna/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-jaffna/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-jaffna/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-jaffna/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-kandy/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-kandy/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-kandy/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-kandy/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-kandy/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-kandy/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-kandy/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-galle/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-galle/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-galle/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-galle/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-galle/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-galle/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-galle/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-batticaloa/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-batticaloa/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-batticaloa/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-batticaloa/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-batticaloa/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-batticaloa/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-batticaloa/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-trincomalee/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-trincomalee/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-trincomalee/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-trincomalee/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-trincomalee/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-trincomalee/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-trincomalee/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/bus/colombo-to-badulla/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-badulla/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/si/bus/colombo-to-badulla/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-badulla/"/>
+  </url>
+  <url>
+    <loc>https://bookingpartner.lk/ta/bus/colombo-to-badulla/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bookingpartner.lk/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="si" href="https://bookingpartner.lk/si/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://bookingpartner.lk/ta/bus/colombo-to-badulla/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bookingpartner.lk/bus/colombo-to-badulla/"/>
   </url>
 </urlset>

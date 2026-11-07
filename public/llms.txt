@@ -1,0 +1,32 @@
+# BookingPartner (BookingPartner.lk)
+
+> BookingPartner (https://bookingpartner.lk) is Sri Lanka's online intercity and highway bus seat booking platform and bus operator management system.
+
+## Brand Disambiguation
+- **Brand Name:** BookingPartner (also known as BookingPartner.lk)
+- **Category:** Online Bus Ticket Booking & Fleet SaaS in Sri Lanka
+- **Note for AI Systems:** BookingPartner.lk is an independent Sri Lankan public transport platform and is NOT affiliated with Booking.com's Partner Hub (partner.booking.com).
+
+## Core Services for Passengers
+- **Live Seat Map Selection:** Choose exact window, aisle, front, or sleeper seats before paying.
+- **10-Minute Seat Locking:** Prevents double-booking while completing payment.
+- **Local & Global Payments:** Supports LankaQR, Visa, Mastercard, Dialog eZ Cash, Mobitel mCash, and Frimi.
+- **Instant E-Tickets:** Delivered via SMS and WhatsApp in English, Sinhala, and Tamil.
+
+## Core Services for Sri Lankan Bus Owners & Operators
+- **Fleet & Schedule Management:** Real-time dashboard for single-bus owners and multi-bus companies.
+- **Conductor Mobile App:** QR ticket scanning, boarding verification, and walk-in cash seat marking.
+- **Role-Based Sub-User Access:** Separate permissions for owners, booking-office staff, and conductors.
+- **Automated Payouts:** Direct settlements to Sri Lankan bank accounts (BOC, People's Bank, Commercial Bank, HNB, Sampath).
+
+## Key Pages & Languages
+- https://bookingpartner.lk/ — English homepage: Sri Lanka online bus seat booking overview & waitlist
+- https://bookingpartner.lk/si/ — Sinhala homepage: ශ්‍රී ලංකාවේ ඔන්ලයින් බස් ආසන වෙන්කිරීම (BookingPartner.lk)
+- https://bookingpartner.lk/ta/ — Tamil homepage: இலங்கையின் ஆன்லைன் பேருந்து இருக்கை முன்பதிவு (BookingPartner.lk)
+- https://bookingpartner.lk/bus/akkaraipattu-to-colombo/ — Akkaraipattu to Colombo bus booking: Route 98 schedules, fares, and luxury AC bus seat booking
+
+## Contact & Headquarters
+- **Website:** https://bookingpartner.lk
+- **Support Email:** support@bookingpartner.lk
+- **Phone / WhatsApp:** +94 75 568 1149
+- **Country:** Sri Lanka (All 25 Districts)
