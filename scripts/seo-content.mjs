@@ -19,8 +19,8 @@ export const ROUTE_SLUG = "bus/akkaraipattu-to-colombo/";
 /* ------------------------------------------------------------------ */
 export const HOME_KEYS = {
   en: {
-    metaTitle: "BookingPartner (BookingPartner.lk) — #1 Online Bus Seat Booking Sri Lanka",
-    metaDesc: "BookingPartner (bookingpartner.lk) is Sri Lanka’s official online bus seat booking platform. Book AC luxury, semi-luxury & highway bus tickets across Colombo, Kalmunai, Akkaraipattu, Kandy & Jaffna with live seat locking.",
+    metaTitle: "BookingPartner.lk · Online Bus Seat Booking in Sri Lanka (Coming Soon)",
+    metaDesc: "BookingPartner.lk is an online bus seat booking site for Sri Lanka, launching soon. Pick your exact seat, pay online and get your ticket by SMS and email. First routes: Colombo to Kalmunai and Akkaraipattu.",
     metaKeywords: "BookingPartner, bookingpartner, bookingpartner.lk, Booking Partner Sri Lanka, bus booking Sri Lanka, online bus seat booking Sri Lanka, highway bus booking Sri Lanka, Colombo to Akkaraipattu bus booking, Colombo to Kalmunai bus booking, SLTB private bus booking",
     ogTitle: "BookingPartner (BookingPartner.lk) — Online Bus Seat Booking in Sri Lanka",
     ogDescription: "Book Sri Lankan intercity & highway bus seats in 60 seconds with BookingPartner.lk. Real-time seat locking, e-tickets & bus operator tools.",
@@ -55,7 +55,7 @@ export const HOME_KEYS = {
 
 export const HOME_FAQ = {
   en: [
-    ["What is BookingPartner (BookingPartner.lk)?", "BookingPartner (official domain: bookingpartner.lk) is Sri Lanka’s dedicated online bus seat booking and fleet management platform. It connects passengers, bus owners, and conductors across all 25 districts of Sri Lanka with real-time 10-minute seat locking, LankaQR/card payments, and instant SMS/WhatsApp e-tickets."],
+    ["What is BookingPartner (BookingPartner.lk)?", "BookingPartner (bookingpartner.lk) is an online bus seat booking and bus management system for Sri Lanka. Passengers pick their exact seat, pay online through Payments.lk and get their ticket by SMS and email. Bus owners, counters and conductors use the same live seat map. Booking opens first between Colombo and the East coast."],
     ["When can I book a bus seat on BookingPartner.lk?", "We are getting ready to launch. Leave your mobile number above and we will send you one SMS on the day booking opens."],
     ["Which bus routes come first?", "Colombo to Akkaraipattu and Colombo to Kalmunai, in both directions, via Batticaloa. We are confirming boarding points along the way with bus owners. More routes follow after launch."],
     ["How long is the bus from Akkaraipattu to Colombo?", "It is about 386 km by road. Most buses take about 8 to 10 hours and many run overnight. Each trip will show its own departure and arrival time when booking opens."],
