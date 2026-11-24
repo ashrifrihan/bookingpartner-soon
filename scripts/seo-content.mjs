@@ -19,11 +19,11 @@ export const ROUTE_SLUG = "bus/akkaraipattu-to-colombo/";
 /* ------------------------------------------------------------------ */
 export const HOME_KEYS = {
   en: {
-    metaTitle: "BookingPartner.lk · Online Bus Seat Booking in Sri Lanka (Coming Soon)",
-    metaDesc: "BookingPartner.lk is an online bus seat booking site for Sri Lanka, launching soon. Pick your exact seat, pay online and get your ticket by SMS and email. First routes: Colombo to Kalmunai and Akkaraipattu.",
+    metaTitle: "BookingPartner.lk | Sri Lanka Bus Booking – Coming Soon",
+    metaDesc: "BookingPartner.lk is preparing bus seat booking between Colombo, Kalmunai and Akkaraipattu. Explore the routes and join the waitlist for a launch alert.",
     metaKeywords: "BookingPartner, bookingpartner, bookingpartner.lk, Booking Partner Sri Lanka, bus booking Sri Lanka, online bus seat booking Sri Lanka, highway bus booking Sri Lanka, Colombo to Akkaraipattu bus booking, Colombo to Kalmunai bus booking, SLTB private bus booking",
     ogTitle: "BookingPartner (BookingPartner.lk) — Online Bus Seat Booking in Sri Lanka",
-    ogDescription: "Book Sri Lankan intercity & highway bus seats in 60 seconds with BookingPartner.lk. Real-time seat locking, e-tickets & bus operator tools.",
+    ogDescription: "Bus booking is coming soon for Colombo, Kalmunai and Akkaraipattu. Explore the first routes and join the launch waitlist.",
     faqTitle: "Questions,<br><em>plainly answered.</em>",
     faqSub: "Booking, routes, fares and students. Short answers, no fine print.",
     navFaq: "FAQ",
@@ -42,7 +42,7 @@ export const HOME_KEYS = {
     alsoCalled: "මෙසේද ලියයි: අක්කරපත්තුව, Akkaraipattu, Akkaraipaththu · කල්මුණේ, Kalmunai · කොළඹ, Colombo, Kolamba",
   },
   ta: {
-    metaTitle: "ஆன்லைன் பஸ் டிக்கெட் முன்பதிவு · விரைவில் | BookingPartner.lk",
+    metaTitle: "இலங்கை பஸ் முன்பதிவு · விரைவில் | BookingPartner.lk",
     metaDesc: "இலங்கையில் பஸ் இருக்கைகளை ஆன்லைனில் முன்பதிவு செய்யும் வசதி விரைவில். முதல் வழித்தடங்கள்: கொழும்பு – அக்கரைப்பற்று, கல்முனை. தமிழ், சிங்களம், ஆங்கிலம்.",
     faqTitle: "கேள்விகள்,<br><em>எளிய பதில்கள்.</em>",
     faqSub: "முன்பதிவு, வழித்தடங்கள், கட்டணம், மாணவர்கள். சுருக்கமான பதில்கள்.",

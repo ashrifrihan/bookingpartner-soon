@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as C from "./seo-content.mjs";
+import { infoPages } from "./prelaunch-info.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -43,6 +44,7 @@ export const PRELAUNCH_ROUTES = [
   { slug: "colombo-to-kandy", from: "Colombo", to: "Kandy", km: "115" },
   { slug: "colombo-to-galle", from: "Colombo", to: "Galle", km: "125" },
   { slug: "colombo-to-batticaloa", from: "Colombo", to: "Batticaloa", km: "315" },
+  { slug: "batticaloa-to-colombo", from: "Batticaloa", to: "Colombo", km: "315" },
   { slug: "colombo-to-trincomalee", from: "Colombo", to: "Trincomalee", km: "265" },
   { slug: "colombo-to-badulla", from: "Colombo", to: "Badulla", km: "230" },
 ];
@@ -156,6 +158,21 @@ const HOME_CSS = `
 `;
 
 const E = C.HOME_KEYS.en;
+const travelLabels = {
+  en: { travelGuides: "Travel guides", cJaffna: "Jaffna", cBatticaloa: "Batticaloa", timetableGuide: "Sri Lanka bus timetable guide (English)" },
+  si: { travelGuides: "ගමන් මාර්ගෝපදේශ", cJaffna: "යාපනය", cBatticaloa: "මඩකලපුව", timetableGuide: "බස් කාලසටහන් මාර්ගෝපදේශය (ඉංග්‍රීසි)" },
+  ta: { travelGuides: "பயண வழிகாட்டிகள்", cJaffna: "யாழ்ப்பாணம்", cBatticaloa: "மட்டக்களப்பு", timetableGuide: "பேருந்து நேர அட்டவணை வழிகாட்டி (ஆங்கிலம்)" },
+};
+const timetablePath = "/guides/sri-lanka-bus-timetable/";
+const launchCities = new Set(["Colombo", "Kalmunai", "Akkaraipattu"]);
+function routeLinks(routes) {
+  return routes.map((route) => {
+    const city = (name) => `<span data-i18n="c${name}">${esc(name)}</span>`;
+    return `<a class="route-link" href="/${routePath(route)}">${city(route.from)} → ${city(route.to)}</a>`;
+  }).join(" · ");
+}
+const launchLinks = routeLinks(PRELAUNCH_ROUTES.filter(({ from, to }) => launchCities.has(from) && launchCities.has(to)));
+const travelLinks = routeLinks(PRELAUNCH_ROUTES.filter(({ from, to }) => [from, to].some(city => city === "Batticaloa" || city === "Jaffna")));
 const homeFaqItems = C.HOME_FAQ.en.map(([q, a], i) =>
   `\n          <details><summary><h3 data-i18n="q${i + 1}">${esc(q)}</h3></summary><p data-i18n="a${i + 1}">${esc(a)}</p></details>`).join("");
 const HOME_FAQ_HTML = `
@@ -173,14 +190,15 @@ const HOME_FAQ_HTML = `
 
 const i18nPatch = {};
 for (const l of C.LANGS) {
-  i18nPatch[l] = { ...C.HOME_KEYS[l] };
+  i18nPatch[l] = { ...C.HOME_KEYS[l], ...travelLabels[l] };
   C.HOME_FAQ[l].forEach(([q, a], i) => { i18nPatch[l]["q" + (i + 1)] = q; i18nPatch[l]["a" + (i + 1)] = a; });
 }
 
 src = src.replace(/<html[^>]*>/, '<html lang="en" data-page-lang="en">');
 src = upsert(src, "css", HOME_CSS, before(/<\/style>/), true);
 src = upsert(src, "routes",
-  `\n        <p class="route-link-wrap"><a class="route-link" href="/${routePath(primaryRoute)}" data-i18n="routeLink">${esc(E.routeLink)}</a></p>` +
+  `\n        <p class="route-link-wrap">${launchLinks}</p>` +
+  `\n        <p class="route-link-wrap"><strong data-i18n="travelGuides">Travel guides</strong><br>${travelLinks} · <a href="${timetablePath}" data-i18n="timetableGuide">${travelLabels.en.timetableGuide}</a></p>` +
   `\n        <p class="also" data-i18n="alsoCalled">${esc(E.alsoCalled)}</p>\n        `,
   after(/<p class="routes-note"[^>]*>[\s\S]*?<\/p>/));
 src = upsert(src, "faq", HOME_FAQ_HTML, before(/<\/main>/));
@@ -200,6 +218,12 @@ src = upsert(src, "langinit", `
     try { var qLang = new URLSearchParams(location.search).get("lang"); if (qLang && T[qLang]) lang = qLang; } catch (e) {}
   }
   function syncUrl(l) {
+    document.querySelectorAll('a[href*="/bus/"]').forEach(function (link) {
+      var href = link.getAttribute("href");
+      if (/^\\/(?:si\\/|ta\\/)?bus\\//.test(href)) {
+        link.setAttribute("href", LANG_PATH[l] + href.slice(href.indexOf("bus/")));
+      }
+    });
     try {
       if (!/^\\/((si|ta)\\/?)?(index\\.html)?$/.test(location.pathname)) return; // leave /preview, /coming-soon alone
       var p = LANG_PATH[l];
@@ -223,7 +247,7 @@ function homeHead(l) {
     ogTitle: t.ogTitle || t.metaTitle,
     ogDescription: t.ogDescription || t.metaDesc,
     keywords: t.metaKeywords,
-    jsonld: { "@context": "https://schema.org", "@graph": [ORG, WEBSITE,
+    jsonld: { "@context": "https://schema.org", "@graph": [ORG, { ...WEBSITE, alternateName: "BookingPartner" },
       { "@type": "WebPage", "@id": homeUrl(l) + "#page", url: homeUrl(l), name: t.metaTitle, description: t.metaDesc, inLanguage: l, isPartOf: { "@id": C.SITE + "/#website" } },
       faqLd(homeUrl(l) + "#faq", l, C.HOME_FAQ[l])] },
   });
@@ -338,7 +362,7 @@ h3{font-family:var(--serif);font-weight:400;font-size:clamp(19px,1.8vw,23px);let
 const ROUTE_COPY = {
   en: {
     title: (from, to) => `${from} to ${to} Bus Booking | BookingPartner.lk`,
-    desc: (from, to, route) => `${from} to ${to} bus seat booking is coming soon on BookingPartner.lk. About ${route.km} km by road. Pick your exact seat, pay online and get your ticket by SMS and email.`,
+    desc: (from, to) => `Planning a bus trip from ${from} to ${to}? Check what to ask about timetables and boarding points. Online seat booking is coming soon.`,
     crumbHere: (from, to) => `${from} to ${to} bus`,
     h1: (from, to) => `${from} to ${to} Bus Tickets`,
     lede: (from, to) => `Plan your ${from} to ${to} bus trip with live seat selection and e-tickets. Join the waitlist and we will notify you as soon as booking opens.`,
@@ -346,7 +370,7 @@ const ROUTE_COPY = {
     roadsP: (from, to, route) => `Bus times, fares and boarding points between ${from} and ${to} will be published after bus owners confirm them.`,
     roads: (from, to, route) => [["Distance", `About ${route.km} km by road`], ["Coverage", `${from} ↔ ${to} intercity bus in Sri Lanka.`]],
     stopsEastP: (from, to) => `We are confirming boarding availability with bus operators for ${from} and nearby pickup points.`,
-    stopsCmbP: (from, to) => `Drop and boarding points for ${to} will be shown trip-by-trip as soon as each operator confirms them.`,
+    stopsCmbP: (to) => `Drop-off points in ${to} will be shown for each trip once the operator confirms them.`,
     towns: (from, to) => [from, to],
     studentsP: (from, to) => `Passengers, workers and students traveling between ${from} and ${to} can use this route page for launch notifications and service updates.`,
     campuses: (from, to) => [[`${from} departures`, `We will publish confirmed departure towns and operator-specific boarding points for ${from}.`], [`${to} arrivals`, `We will list the exact drop points, timings and operator notes for ${to} once confirmed.`]],
@@ -355,7 +379,7 @@ const ROUTE_COPY = {
     alsoCalled: (from, to) => `Also searched as: ${from}, ${to}, Sri Lanka bus booking, intercity bus tickets, BookingPartner.lk`,
   },
   si: {
-    title: (from, to) => `${from} – ${to} බස් ටිකට් වෙන් කිරීම | BookingPartner.lk`,
+    title: (from, to) => `${from} – ${to} බස් ගමන | BookingPartner.lk`,
     desc: (from, to, route) => `${from} සිට ${to} දක්වා බස් ආසන වෙන් කිරීම BookingPartner.lk හි ළඟදීම. දුර: මාර්ගයේ කි.මී. ${route.km}ක් පමණ.`,
     crumbHere: (from, to) => `${from} – ${to} බස්`,
     h1: (from, to) => `${from} – ${to} බස් ටිකට්`,
@@ -373,7 +397,7 @@ const ROUTE_COPY = {
     alsoCalled: (from, to) => `මෙසේද සොයයි: ${from}, ${to}, Sri Lanka bus booking, BookingPartner.lk`,
   },
   ta: {
-    title: (from, to) => `${from} – ${to} பஸ் டிக்கெட் முன்பதிவு | BookingPartner.lk`,
+    title: (from, to) => `${from} – ${to} பஸ் பயணம் | BookingPartner.lk`,
     desc: (from, to, route) => `${from} முதல் ${to} வரை பஸ் இருக்கை முன்பதிவு BookingPartner.lk இல் விரைவில். சாலை வழியாக சுமார் ${route.km} கி.மீ.`,
     crumbHere: (from, to) => `${from} – ${to} பஸ்`,
     h1: (from, to) => `${from} – ${to} பஸ் டிக்கெட்`,
@@ -398,6 +422,33 @@ function routePage(l, route) {
   const home = prefix(l);
   const url = routeUrl(l, route);
   const ui = ROUTE_COPY[l];
+  const timetableNotes = {
+    "kalmunai-to-colombo": {
+      en: "When asking about a night bus, give the operator the date you will board in Kalmunai. Confirm the pickup point, arrival day in Colombo and total fare before arranging your return trip.",
+      si: "රාත්‍රී බසයක් ගැන විමසන විට කල්මුණෙන් බසයට නගින දිනය කියන්න. ආපසු ගමන සැලසුම් කිරීමට පෙර නගින ස්ථානය, කොළඹට පැමිණෙන දිනය සහ මුළු ගාස්තුව තහවුරු කරගන්න.",
+      ta: "இரவுப் பேருந்து பற்றி விசாரிக்கும்போது கல்முனையில் ஏறும் தேதியைக் குறிப்பிடுங்கள். திரும்பும் பயணத்தைத் திட்டமிடும் முன் ஏறும் இடம், கொழும்பை அடையும் நாள், மொத்தக் கட்டணம் ஆகியவற்றை உறுதிப்படுத்துங்கள்.",
+    },
+    "colombo-to-kalmunai": {
+      en: "For tomorrow’s Colombo to Kalmunai bus, ask for the departure time at your particular stop in Colombo. Check the drop-off point in Kalmunai before telling someone when to meet you.",
+      si: "හෙට කොළඹ සිට කල්මුණේ යන බසය ගැන විමසන විට ඔබ නගින නැවතුමට බසය එන වේලාව අසන්න. ඔබව රැගෙන යාමට එන අයට වේලාව දැනුම් දීමට පෙර කල්මුණේ බසින තැන විමසන්න.",
+      ta: "நாளை கொழும்பிலிருந்து கல்முனை செல்லும் பேருந்து நீங்கள் ஏறும் நிறுத்தத்துக்கு எப்போது வரும் என்று கேளுங்கள். உங்களை அழைத்துச் செல்ல வருபவரிடம் நேரத்தைச் சொல்லும் முன் கல்முனையில் இறங்கும் இடத்தை உறுதிப்படுத்துங்கள்.",
+    },
+    "colombo-to-jaffna": {
+      en: "For a night bus to Jaffna, ask for the date and time you board in Colombo and the date you arrive in Jaffna. A departure just after midnight belongs to the next calendar day.",
+      si: "යාපනයට රාත්‍රී බසයක යන විට කොළඹින් පිටත් වන දිනය හා වේලාවත් යාපනයට ළඟා වන දිනයත් විමසන්න. මධ්‍යම රාත්‍රිය පසු වූ පසු පිටත් වන බසය අයත් වන්නේ ඊළඟ දිනයටයි.",
+      ta: "யாழ்ப்பாணத்துக்கு இரவுப் பேருந்தில் செல்லும்போது கொழும்பில் ஏறும் தேதியையும் நேரத்தையும், யாழ்ப்பாணத்தை அடையும் தேதியையும் கேளுங்கள். நள்ளிரவுக்குப் பிறகு புறப்படும் பேருந்து அடுத்த நாளுக்குரியது.",
+    },
+    "colombo-to-batticaloa": {
+      en: "Ask the operator where to board in Colombo and where to meet your pickup in Batticaloa. Confirm the stop name before sharing the arrival time with the person meeting you.",
+      si: "කොළඹින් බසයට නගින තැනත් මඩකලපුවෙන් බසින තැනත් බස් සේවයෙන් විමසන්න. ඔබව රැගෙන යාමට එන අයට වේලාව දැනුම් දීමට පෙර නැවතුමේ නම තහවුරු කරගන්න.",
+      ta: "கொழும்பில் எங்கு ஏற வேண்டும், மட்டக்களப்பில் எங்கு இறங்க வேண்டும் என்பதைப் பேருந்து இயக்குநரிடம் கேளுங்கள். உங்களை அழைத்துச் செல்ல வருபவரிடம் நேரத்தைச் சொல்லும் முன் நிறுத்தத்தின் பெயரை உறுதிப்படுத்துங்கள்.",
+    },
+    "batticaloa-to-colombo": {
+      en: "For the return to Colombo, ask the operator for the departure from Batticaloa on your return date. Check the Colombo drop-off point before planning an onward journey.",
+      si: "කොළඹට ආපසු යන දිනයේ මඩකලපුවෙන් බසය පිටත් වන වේලාව විමසන්න. ඊළඟ ගමන සැලසුම් කිරීමට පෙර කොළඹින් බසින ස්ථානය තහවුරු කරගන්න.",
+      ta: "கொழும்புக்குத் திரும்பும் தேதியில் மட்டக்களப்பிலிருந்து பேருந்து எப்போது புறப்படும் என்று கேளுங்கள். அடுத்த பயணத்தைத் திட்டமிடும் முன் கொழும்பில் இறங்கும் இடத்தை உறுதிப்படுத்துங்கள்.",
+    },
+  };
   const r = {
     ...base,
     title: ui.title(route.from, route.to),
@@ -411,7 +462,9 @@ function routePage(l, route) {
     roadsP: ui.roadsP(route.from, route.to, route),
     roads: ui.roads(route.from, route.to, route),
     stopsEastP: ui.stopsEastP(route.from, route.to, route),
-    stopsCmbP: ui.stopsCmbP(route.to, route.from, route),
+    stopsCmbP: ui.stopsCmbP(route.to),
+    stopsEastT: t["c" + route.from] || route.from,
+    stopsCmbT: t["c" + route.to] || route.to,
     towns: ui.towns(route.from, route.to),
     studentsP: ui.studentsP(route.from, route.to, route),
     campuses: ui.campuses(route.from, route.to, route),
@@ -419,6 +472,7 @@ function routePage(l, route) {
     faq: ui.faq(route.from, route.to, route),
     alsoCalled: ui.alsoCalled(route.from, route.to),
   };
+  const reverse = PRELAUNCH_ROUTES.find(({ from, to }) => from === route.to && to === route.from);
   const list = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
   const cards = (a) => a.map(([h, p]) => `<article class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join("\n          ");
   const strings = { lang: l, errPhone: t.errPhone, busy: t.busy, ok: t.ok, errRate: t.errRate, errSave: t.errSave };
@@ -477,6 +531,8 @@ ${fontLink}
     <h2>${esc(r.timesH)}</h2>
     <p>${esc(r.timesP)}</p>
     <ul class="ticks">${list(r.timesList)}</ul>
+${timetableNotes[route.slug] ? `    <p>${esc(timetableNotes[route.slug][l])}</p>` : ""}
+    <p><a href="${timetablePath}" hreflang="en">${esc(travelLabels[l].timetableGuide)}</a></p>
   </section>
 
   <section class="sec" id="roads">
@@ -523,7 +579,7 @@ ${fontLink}
       <button class="btn pri" type="submit" id="nsubmit">${esc(t.eaButton)}</button>
     </form>
     <p class="msg" id="nmsg" role="status" aria-live="polite"></p>
-    <p class="fine">${esc(t.aFine)} <a href="https://bookingpartner.lk/privacy-policy" target="_blank" rel="noopener">${esc(t.privacy)}</a></p>
+    <p class="fine">${esc(t.aFine)} <a href="/privacy-policy/" target="_blank" rel="noopener">${esc(t.privacy)}</a></p>
   </section>
 
   <section class="sec" id="faq">
@@ -540,7 +596,7 @@ ${fontLink}
   </section>
 </main>
 
-<footer class="foot"><div class="wrap"><span>${esc(t.fCopy)}</span><span>bookingpartner.lk</span></div></footer>
+<footer class="foot"><div class="wrap"><span>${esc(t.fCopy)}</span>${reverse ? `<a href="${prefix(l)}${routePath(reverse)}">${esc(t["c" + reverse.from] || reverse.from)} → ${esc(t["c" + reverse.to] || reverse.to)}</a>` : ""}<span>bookingpartner.lk</span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -675,15 +731,28 @@ for (const route of PRELAUNCH_ROUTES) {
 /* ================================================================== */
 /* 3. sitemap.xml                                                      */
 /* ================================================================== */
+for (const page of infoPages) {
+  const title = page.title.includes("BookingPartner.lk") ? page.title : page.title + " | BookingPartner.lk";
+  write(`${page.slug}/index.html`, `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(page.description)}">
+<link rel="canonical" href="${C.SITE}/${page.slug}/">
+<style>body{margin:0;background:#faf8f3;color:#222d40;font:1rem/1.65 system-ui,sans-serif}main,header,footer{max-width:44rem;margin:auto;padding:1.25rem}header,footer{border-bottom:1px solid #dcd9d1}header img{width:10rem;height:auto}h1,h2{line-height:1.2}h1{font-size:clamp(2rem,6vw,3rem)}h2{margin:2rem 0 .5rem;font-size:1.25rem}p{margin:.5rem 0}a{color:#184981}footer a{display:inline-block;margin:0 1rem .5rem 0}</style>
+</head><body><header><a href="/"><img src="/brand/bookingpartner-wordmark.webp" alt="BookingPartner.lk home"></a></header>
+<main><h1>${esc(page.title)}</h1>
+${page.sections.map(([heading, body]) => `<section><h2>${esc(heading)}</h2><p>${body}</p></section>`).join("\n")}
+</main><footer><a href="/">Home</a>${infoPages.filter((p) => p !== page).map((p) => `<a href="/${p.slug}/">${esc(p.title)}</a>`).join("")}</footer></body></html>
+`);
+}
 const group = (fn) => C.LANGS.map((l) => `  <url>
     <loc>${fn(l)}</loc>
-    <lastmod>${today}</lastmod>
 ${C.LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${fn(x)}"/>`).join("\n")}
     <xhtml:link rel="alternate" hreflang="x-default" href="${fn("en")}"/>
   </url>`).join("\n");
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${group(homeUrl)}
+${infoPages.map((page) => `  <url><loc>${C.SITE}/${page.slug}/</loc></url>`).join("\n")}
 ${PRELAUNCH_ROUTES.map((route) => group((l) => routeUrl(l, route))).join("\n")}
 </urlset>
 `);
