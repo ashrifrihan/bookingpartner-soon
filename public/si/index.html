@@ -535,8 +535,8 @@ img,svg{display:block}
 .foot-langs button:hover:not([aria-pressed="true"]){transform:translateY(-1px);background:rgba(0,0,0,.04)}
 .foot-langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .skyline{position:relative;margin-top:clamp(28px,4vw,48px);margin-inline:calc(-1 * clamp(22px,5vw,80px))}
-.skyline img{width:100%;height:auto}
-.copyline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:18px clamp(22px,5vw,80px) 24px;font-size:13px;color:var(--muted)}
+.skyline img{display:block;width:100%;height:auto}
+.copyline{position:relative;z-index:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;padding:24px 0 0;font-size:13px;color:var(--muted)}
 .copyline a{color:var(--muted);text-decoration:none;transition:color .2s ease}
 .copyline a:hover{color:var(--ink)}
 
@@ -642,7 +642,7 @@ img,svg{display:block}
   .foot{padding-top:40px}
   .foot-logo{margin-bottom:24px}
   .foot-form{margin-top:24px}
-  .copyline{padding-inline:22px}
+  .copyline{padding-top:20px}
 }
 /*seo:css*/
 .route-index{max-width:900px;margin:clamp(40px,5vw,64px) auto 0;padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--line);display:grid;gap:18px}
@@ -1004,8 +1004,8 @@ img,svg{display:block}
       <button type="button" data-set-lang="si" aria-pressed="true" lang="si">සිංහල</button>
       <button type="button" data-set-lang="ta" aria-pressed="false" lang="ta">தமிழ்</button>
     </div>
-    <div class="skyline" aria-hidden="true"><img src="/images/footer-skyline.webp" alt="" loading="lazy" width="2154" height="460"></div>
     <div class="copyline"><span data-i18n="fCopy">© 2026 Nexzoa. සියලු හිමිකම් ඇවිරිණි.</span><span>bookingpartner.lk</span></div>
+    <div class="skyline" aria-hidden="true"><img src="/images/footer-skyline.webp" alt="" loading="lazy" width="2154" height="460"></div>
   </footer>
 </div>
 
