@@ -2,7 +2,8 @@
 <html lang="si" data-page-lang="si">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><!--seo:head-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--seo:head-->
 <title>ඔන්ලයින් බස් ටිකට් වෙන් කිරීම · ළඟදීම | BookingPartner.lk</title>
 <meta name="description" content="ශ්‍රී ලංකාවේ බස් ආසන online වෙන් කිරීම ළඟදීම. මුල් මාර්ග: කොළඹ සිට අක්කරපත්තුව සහ කල්මුණේ. සිංහල, දෙමළ සහ ඉංග්‍රීසි. පොරොත්තු ලේඛනයට එක්වන්න.">
 
@@ -188,7 +189,6 @@
  ]
 }</script>
 <!--/seo:head-->
-
 
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" type="image/png" sizes="192x192" href="/brand/bookingpartner-app-icon-192.png">
@@ -391,8 +391,8 @@ img,svg{display:block}
 .dir button[aria-pressed="true"]{color:#fff}
 .dir .pill{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--ink);z-index:-1;transition:transform .45s cubic-bezier(.34,1.3,.64,1),width .35s}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);margin-top:clamp(48px,6vw,80px)}
-.rcard{border-radius:24px;background:var(--cream);padding:clamp(24px,2.4vw,34px);display:flex;flex-direction:column;min-height:240px;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
-.rcard:hover{transform:translateY(-6px);box-shadow:0 30px 50px -30px rgba(20,25,40,.35)}
+.rcard{border-radius:24px;background:var(--cream);padding:clamp(24px,2.4vw,34px);display:flex;flex-direction:column;min-height:240px;transition:translate .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.rcard:hover{translate:0 -6px;box-shadow:0 30px 50px -30px rgba(20,25,40,.35)}
 .rcard.featured{background:var(--night);color:#fff}
 .rc-route{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);flex-wrap:wrap}
 .featured .rc-route{color:rgba(255,255,255,.7)}
@@ -408,23 +408,28 @@ img,svg{display:block}
 .rc-via>span:first-child{font-weight:700;color:var(--ink-2)}
 .featured .rc-via{color:rgba(255,255,255,.6)}.featured .rc-via>span:first-child{color:#fff}
 .rc-copy{margin:-14px 0 18px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.rcard.next{background:transparent;border:1.5px dashed rgba(38,91,255,.32)}
 .rcard.next .rc-big{color:var(--gold)}
 .rcard.next .rc-foot .link-arrow{font-size:12.5px}
-.routes-note{margin:22px 0 0;text-align:center;font-size:13px;color:var(--faint)}
+.routes-note{margin:clamp(22px,2.6vw,32px) 0 0;text-align:center;font-size:13px;color:var(--faint)}
 .sprig.s-rr{right:-2%;top:-4%;width:min(30vw,420px)}
 
 /* join (split panel) */
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(56px,6vw,96px) clamp(22px,6vw,110px)}
 .join-copy{position:relative;z-index:2}
 .join-copy .lede{margin-top:22px}
-.form{margin-top:36px;max-width:400px;display:flex;flex-direction:column;gap:12px}
+.form{margin-top:36px;max-width:480px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 10px;align-items:center}
+.form>*{grid-column:1/-1}
+.form>.field{grid-column:1}
+.form>.btn-gold{grid-column:2}
 .form label{font-size:15px;color:var(--ink-2)}
 .field{display:flex;align-items:center;height:60px;border-radius:14px;background:#fff;border:1px solid var(--line);transition:border-color .25s,box-shadow .25s}
 .field:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px rgba(21,26,38,.07)}
 .cc{padding:0 4px 0 18px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .field input{flex:1;min-width:0;height:100%;border:0;background:transparent;padding:0 18px 0 8px;font:600 17px var(--sans);color:var(--ink);letter-spacing:.02em;font-variant-numeric:tabular-nums;outline:none}
 .field input::placeholder{color:var(--faint);font-weight:500}
-.form .btn-gold{align-self:flex-start;margin-top:10px}
+.form .btn-gold{justify-self:start;margin:0}
+@media (max-width:520px){.form{grid-template-columns:minmax(0,1fr)}.form>.field,.form>.btn-gold{grid-column:1/-1}.form .btn-gold{margin-top:4px}}
 .form .btn-gold[disabled]{opacity:.6;cursor:progress}
 .msg{margin:0;min-height:1.4em;font-size:14.5px;font-weight:600;color:var(--ink-2)}
 .msg:empty{min-height:0}
@@ -433,7 +438,7 @@ img,svg{display:block}
 .fine a{color:var(--ink)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .lkmap{position:relative;margin:0;z-index:1;display:flex;flex-direction:column;align-items:center}
-.lkmap svg{width:100%;height:auto;max-height:600px;overflow:visible;transform:rotate(-7deg);filter:drop-shadow(0 50px 50px rgba(11,22,48,.32)) drop-shadow(0 12px 14px rgba(11,22,48,.18))}
+.lkmap svg{width:100%;height:auto;max-height:540px;overflow:visible;transform:rotate(-7deg);filter:drop-shadow(0 50px 50px rgba(11,22,48,.32)) drop-shadow(0 12px 14px rgba(11,22,48,.18))}
 .lk-credit{margin:18px 0 0;text-align:center;font-size:11px;color:var(--faint)}
 .lk-labels,.lk-names .lk-plabel{display:none}
 .lk-fill{fill:#0F172A}
@@ -456,7 +461,7 @@ img,svg{display:block}
 .j-ticks i{width:22px;height:22px;border-radius:50%;background:#D1FAE5;display:grid;place-items:center;flex:none}
 .j-ticks i svg{width:12px;height:12px}
 .form .fine{margin-top:6px}
-.route-card{position:absolute;left:-2%;top:4%;z-index:3;width:min(300px,78%);background:#fff;border-radius:20px;padding:16px 18px 14px;text-align:left;box-shadow:0 30px 50px -28px rgba(15,23,42,.45),0 0 0 1px rgba(226,232,240,.8)}
+.route-card{position:relative;z-index:3;width:min(360px,100%);margin:0 0 clamp(18px,2.4vw,30px);background:#fff;border-radius:20px;padding:16px 18px 14px;text-align:left;box-shadow:0 30px 50px -28px rgba(15,23,42,.45),0 0 0 1px rgba(226,232,240,.8)}
 .route-card .k{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
 .route-card .rr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .route-card .rr b{font-weight:700;color:var(--ink)}
@@ -599,7 +604,7 @@ img,svg{display:block}
 
 /* phone layout pass */
 @media (max-width:640px){
-  .route-card{position:relative;left:auto;top:auto;width:100%;margin-bottom:18px}
+  .route-card{width:100%;margin-bottom:18px}
   .panel.dark.feat-panel{padding-bottom:calc(78vw - 110px)}
   .night{aspect-ratio:1/1}
   .night img{object-position:52% 100%}
@@ -640,10 +645,17 @@ img,svg{display:block}
   .copyline{padding-inline:22px}
 }
 /*seo:css*/
-.route-link-wrap{margin:18px 0 0;text-align:center}
-.route-link{font-weight:600;font-size:15px;color:var(--gold-deep);text-decoration:underline;text-underline-offset:4px}
-.route-link::after{content:" \2192"}
-.also{margin:8px auto 0;max-width:46em;text-align:center;font-size:13px;line-height:1.5;color:var(--faint)}
+.route-index{max-width:900px;margin:clamp(40px,5vw,64px) auto 0;padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--line);display:grid;gap:18px}
+.ri-group{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 24px;align-items:start}
+.ri-k{padding-top:11px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+[data-lang="si"] .ri-k,[data-lang="ta"] .ri-k{letter-spacing:0;text-transform:none;font-size:13px}
+.ri-links{display:flex;flex-wrap:wrap;gap:8px}
+.route-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;transition:border-color .25s,color .25s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.route-link i{font-style:normal;color:var(--gold)}
+.route-link:hover{border-color:var(--gold);color:var(--gold-deep);transform:translateY(-2px);box-shadow:0 12px 22px -16px rgba(38,91,255,.7)}
+.route-link.guide{background:var(--cream);border-color:transparent}
+.route-index .also{margin:6px 0 0 174px;font-size:12.5px;line-height:1.5;color:var(--faint)}
+@media (max-width:640px){.ri-group{grid-template-columns:minmax(0,1fr);gap:8px}.ri-k{padding-top:0}.route-index .also{margin-left:0}.route-link{min-height:36px;padding:0 13px;font-size:13.5px}}
 .faq{max-width:880px;margin:0 auto;border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line);will-change:transform,opacity}
 .faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;user-select:none;-webkit-user-select:none}
@@ -835,9 +847,11 @@ img,svg{display:block}
           </article>
         </div>
         <p class="routes-note" data-i18n="routesNote">ධාවන කාලය Google Maps අනුව; බස් කාලය වෙනස් විය හැක.</p><!--seo:routes-->
-        <p class="route-link-wrap"><a class="route-link" href="/si/bus/akkaraipattu-to-colombo/"><span data-i18n="cAkkaraipattu">අක්කරපත්තුව</span> → <span data-i18n="cColombo">කොළඹ</span></a> · <a class="route-link" href="/si/bus/colombo-to-akkaraipattu/"><span data-i18n="cColombo">කොළඹ</span> → <span data-i18n="cAkkaraipattu">අක්කරපත්තුව</span></a> · <a class="route-link" href="/si/bus/colombo-to-kalmunai/"><span data-i18n="cColombo">කොළඹ</span> → <span data-i18n="cKalmunai">කල්මුණේ</span></a> · <a class="route-link" href="/si/bus/kalmunai-to-colombo/"><span data-i18n="cKalmunai">කල්මුණේ</span> → <span data-i18n="cColombo">කොළඹ</span></a></p>
-        <p class="route-link-wrap"><strong data-i18n="travelGuides">ගමන් මාර්ගෝපදේශ</strong><br><a class="route-link" href="/si/bus/colombo-to-jaffna/"><span data-i18n="cColombo">කොළඹ</span> → <span data-i18n="cJaffna">යාපනය</span></a> · <a class="route-link" href="/si/bus/colombo-to-batticaloa/"><span data-i18n="cColombo">කොළඹ</span> → <span data-i18n="cBatticaloa">මඩකලපුව</span></a> · <a class="route-link" href="/si/bus/batticaloa-to-colombo/"><span data-i18n="cBatticaloa">මඩකලපුව</span> → <span data-i18n="cColombo">කොළඹ</span></a> · <a href="/guides/sri-lanka-bus-timetable/" data-i18n="timetableGuide">බස් කාලසටහන් මාර්ගෝපදේශය (ඉංග්‍රීසි)</a></p>
-        <p class="also" data-i18n="alsoCalled">මෙසේද ලියයි: අක්කරපත්තුව, Akkaraipattu, Akkaraipaththu · කල්මුණේ, Kalmunai · කොළඹ, Colombo, Kolamba</p>
+        <nav class="route-index" aria-label="Bus route guides">
+          <div class="ri-group"><span class="ri-k" data-i18n="jRoutes">මුලින්ම ආරම්භ වන්නේ</span><div class="ri-links"><a class="route-link" href="/si/bus/akkaraipattu-to-colombo/"><span data-i18n="cAkkaraipattu">අක්කරපත්තුව</span><i aria-hidden="true">→</i><span data-i18n="cColombo">කොළඹ</span></a><a class="route-link" href="/si/bus/colombo-to-akkaraipattu/"><span data-i18n="cColombo">කොළඹ</span><i aria-hidden="true">→</i><span data-i18n="cAkkaraipattu">අක්කරපත්තුව</span></a><a class="route-link" href="/si/bus/colombo-to-kalmunai/"><span data-i18n="cColombo">කොළඹ</span><i aria-hidden="true">→</i><span data-i18n="cKalmunai">කල්මුණේ</span></a><a class="route-link" href="/si/bus/kalmunai-to-colombo/"><span data-i18n="cKalmunai">කල්මුණේ</span><i aria-hidden="true">→</i><span data-i18n="cColombo">කොළඹ</span></a></div></div>
+          <div class="ri-group"><span class="ri-k" data-i18n="travelGuides">ගමන් මාර්ගෝපදේශ</span><div class="ri-links"><a class="route-link" href="/si/bus/colombo-to-jaffna/"><span data-i18n="cColombo">කොළඹ</span><i aria-hidden="true">→</i><span data-i18n="cJaffna">යාපනය</span></a><a class="route-link" href="/si/bus/colombo-to-batticaloa/"><span data-i18n="cColombo">කොළඹ</span><i aria-hidden="true">→</i><span data-i18n="cBatticaloa">මඩකලපුව</span></a><a class="route-link" href="/si/bus/batticaloa-to-colombo/"><span data-i18n="cBatticaloa">මඩකලපුව</span><i aria-hidden="true">→</i><span data-i18n="cColombo">කොළඹ</span></a><a class="route-link guide" href="/guides/sri-lanka-bus-timetable/" data-i18n="timetableGuide">බස් කාලසටහන් මාර්ගෝපදේශය (ඉංග්‍රීසි)</a></div></div>
+          <p class="also" data-i18n="alsoCalled">මෙසේද ලියයි: අක්කරපත්තුව, Akkaraipattu, Akkaraipaththu · කල්මුණේ, Kalmunai · කොළඹ, Colombo, Kolamba</p>
+        </nav>
         <!--/seo:routes-->
       </div>
     </section>
@@ -1267,7 +1281,7 @@ img,svg{display:block}
       routes.setAttribute("data-dir", d);
       document.querySelectorAll(".dir button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
       movePill(document.querySelector(".dir"), document.querySelector(".dir .pill"), '.dir [aria-pressed="true"]');
-      if (hasGsap && !reduce) gsap.fromTo(".rcard", { y: 10, opacity: .4 }, { y: 0, opacity: 1, duration: .5, stagger: .06, ease: "power3.out" });
+      if (hasGsap && !reduce) gsap.fromTo(".rcard", { y: 10, opacity: .4 }, { y: 0, opacity: 1, duration: .5, stagger: .06, ease: "power3.out", overwrite: true, clearProps: "all" });
     });
   });
 
@@ -1447,7 +1461,7 @@ img,svg{display:block}
     gsap.fromTo(".night img", { scale: 1.12 }, { scale: 1, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: ".night", start: "top bottom", end: "bottom bottom", scrub: true } });
 
     // 5. Route cards rise; the featured one lands last.
-    gsap.from(".rcard", { y: 80, opacity: 0, duration: 1.1, stagger: .12, ease: "power4.out", scrollTrigger: { trigger: ".cards", start: "top 88%" } });
+    gsap.from(".rcard", { y: 80, opacity: 0, duration: 1.1, stagger: .12, ease: "power4.out", clearProps: "all", scrollTrigger: { trigger: ".cards", start: "top 88%" } });
 
     // 6. Map: the road draws itself, then the bus drives Colombo → Kalmunai → Akkaraipattu.
     (function () {
@@ -1468,9 +1482,9 @@ img,svg{display:block}
             .to(bus, { opacity: 1, duration: .4 });
         });
     })();
-    gsap.from(".route-card", { y: 30, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".lkmap", start: "top 80%" } });
-    gsap.from(".j-ticks li", { x: -16, opacity: 0, duration: .7, stagger: .08, ease: "power3.out", scrollTrigger: { trigger: ".j-ticks", start: "top 92%" } });
-    gsap.from(".join-copy .form > *", { y: 20, opacity: 0, duration: .8, stagger: .06, ease: "power3.out", scrollTrigger: { trigger: ".form", start: "top 90%" } });
+    gsap.from(".route-card", { y: 30, opacity: 0, duration: 1, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: ".lkmap", start: "top 80%" } });
+    gsap.from(".j-ticks li", { x: -16, opacity: 0, duration: .7, stagger: .08, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: ".j-ticks", start: "top 92%" } });
+    gsap.from(".join-copy .form > *", { y: 20, opacity: 0, duration: .8, stagger: .06, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: ".form", start: "top 90%" } });
 
     // 7. Owners: dark card slides up, perks follow.
     gsap.from(".call", { y: 70, opacity: 0, duration: 1.2, ease: "power4.out", scrollTrigger: { trigger: ".owners", start: "top 85%" } });

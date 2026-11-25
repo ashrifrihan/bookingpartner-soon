@@ -140,10 +140,17 @@ function setHead(html, inner) {
 }
 
 const HOME_CSS = `
-.route-link-wrap{margin:18px 0 0;text-align:center}
-.route-link{font-weight:600;font-size:15px;color:var(--gold-deep);text-decoration:underline;text-underline-offset:4px}
-.route-link::after{content:" \\2192"}
-.also{margin:8px auto 0;max-width:46em;text-align:center;font-size:13px;line-height:1.5;color:var(--faint)}
+.route-index{max-width:900px;margin:clamp(40px,5vw,64px) auto 0;padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--line);display:grid;gap:18px}
+.ri-group{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 24px;align-items:start}
+.ri-k{padding-top:11px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+[data-lang="si"] .ri-k,[data-lang="ta"] .ri-k{letter-spacing:0;text-transform:none;font-size:13px}
+.ri-links{display:flex;flex-wrap:wrap;gap:8px}
+.route-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;transition:border-color .25s,color .25s,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.route-link i{font-style:normal;color:var(--gold)}
+.route-link:hover{border-color:var(--gold);color:var(--gold-deep);transform:translateY(-2px);box-shadow:0 12px 22px -16px rgba(38,91,255,.7)}
+.route-link.guide{background:var(--cream);border-color:transparent}
+.route-index .also{margin:6px 0 0 174px;font-size:12.5px;line-height:1.5;color:var(--faint)}
+@media (max-width:640px){.ri-group{grid-template-columns:minmax(0,1fr);gap:8px}.ri-k{padding-top:0}.route-index .also{margin-left:0}.route-link{min-height:36px;padding:0 13px;font-size:13.5px}}
 .faq{max-width:880px;margin:0 auto;border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line);will-change:transform,opacity}
 .faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;user-select:none;-webkit-user-select:none}
@@ -168,8 +175,8 @@ const launchCities = new Set(["Colombo", "Kalmunai", "Akkaraipattu"]);
 function routeLinks(routes) {
   return routes.map((route) => {
     const city = (name) => `<span data-i18n="c${name}">${esc(name)}</span>`;
-    return `<a class="route-link" href="/${routePath(route)}">${city(route.from)} → ${city(route.to)}</a>`;
-  }).join(" · ");
+    return `<a class="route-link" href="/${routePath(route)}">${city(route.from)}<i aria-hidden="true">→</i>${city(route.to)}</a>`;
+  }).join("");
 }
 const launchLinks = routeLinks(PRELAUNCH_ROUTES.filter(({ from, to }) => launchCities.has(from) && launchCities.has(to)));
 const travelLinks = routeLinks(PRELAUNCH_ROUTES.filter(({ from, to }) => [from, to].some(city => city === "Batticaloa" || city === "Jaffna")));
@@ -197,9 +204,11 @@ for (const l of C.LANGS) {
 src = src.replace(/<html[^>]*>/, '<html lang="en" data-page-lang="en">');
 src = upsert(src, "css", HOME_CSS, before(/<\/style>/), true);
 src = upsert(src, "routes",
-  `\n        <p class="route-link-wrap">${launchLinks}</p>` +
-  `\n        <p class="route-link-wrap"><strong data-i18n="travelGuides">Travel guides</strong><br>${travelLinks} · <a href="${timetablePath}" data-i18n="timetableGuide">${travelLabels.en.timetableGuide}</a></p>` +
-  `\n        <p class="also" data-i18n="alsoCalled">${esc(E.alsoCalled)}</p>\n        `,
+  `\n        <nav class="route-index" aria-label="Bus route guides">` +
+  `\n          <div class="ri-group"><span class="ri-k" data-i18n="jRoutes">Launching first</span><div class="ri-links">${launchLinks}</div></div>` +
+  `\n          <div class="ri-group"><span class="ri-k" data-i18n="travelGuides">Travel guides</span><div class="ri-links">${travelLinks}<a class="route-link guide" href="${timetablePath}" data-i18n="timetableGuide">${travelLabels.en.timetableGuide}</a></div></div>` +
+  `\n          <p class="also" data-i18n="alsoCalled">${esc(E.alsoCalled)}</p>` +
+  `\n        </nav>\n        `,
   after(/<p class="routes-note"[^>]*>[\s\S]*?<\/p>/));
 src = upsert(src, "faq", HOME_FAQ_HTML, before(/<\/main>/));
 src = upsert(src, "foot",
@@ -731,17 +740,61 @@ for (const route of PRELAUNCH_ROUTES) {
 /* ================================================================== */
 /* 3. sitemap.xml                                                      */
 /* ================================================================== */
+const INFO_CSS = `
+.hero{max-width:820px}
+.doc{border-top:1px solid var(--line)}
+.doc-row{display:grid;grid-template-columns:56px minmax(0,300px) minmax(0,1fr);gap:8px 32px;padding:clamp(24px,3vw,36px) 0;border-bottom:1px solid var(--line)}
+.doc-n{font-size:13px;font-weight:700;color:var(--gold-deep);padding-top:6px;font-variant-numeric:tabular-nums}
+.doc-row h2{font-size:clamp(1.35rem,2.2vw,1.75rem);margin:0}
+.doc-row p{margin:0;max-width:40em;color:var(--ink-2);font-size:16.5px;line-height:1.7}
+.doc-row a{color:var(--gold-deep);text-underline-offset:3px}
+.notify .ctas{margin-top:22px}
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+.foot-links a{color:var(--muted);text-decoration:none}
+.foot-links a:hover{color:var(--ink)}
+@media (max-width:860px){.doc-row{grid-template-columns:40px minmax(0,1fr)}.doc-row p{grid-column:2}}
+@media (max-width:440px){.doc-row{grid-template-columns:minmax(0,1fr)}.doc-row p{grid-column:auto}.doc-n{padding-top:0}}
+`;
 for (const page of infoPages) {
-  const title = page.title.includes("BookingPartner.lk") ? page.title : page.title + " | BookingPartner.lk";
+  const title =page.title.includes("BookingPartner.lk") ? page.title : page.title + " | BookingPartner.lk";
   write(`${page.slug}/index.html`, `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(page.description)}">
 <link rel="canonical" href="${C.SITE}/${page.slug}/">
-<style>body{margin:0;background:#faf8f3;color:#222d40;font:1rem/1.65 system-ui,sans-serif}main,header,footer{max-width:44rem;margin:auto;padding:1.25rem}header,footer{border-bottom:1px solid #dcd9d1}header img{width:10rem;height:auto}h1,h2{line-height:1.2}h1{font-size:clamp(2rem,6vw,3rem)}h2{margin:2rem 0 .5rem;font-size:1.25rem}p{margin:.5rem 0}a{color:#184981}footer a{display:inline-block;margin:0 1rem .5rem 0}</style>
-</head><body><header><a href="/"><img src="/brand/bookingpartner-wordmark.webp" alt="BookingPartner.lk home"></a></header>
-<main><h1>${esc(page.title)}</h1>
-${page.sections.map(([heading, body]) => `<section><h2>${esc(heading)}</h2><p>${body}</p></section>`).join("\n")}
-</main><footer><a href="/">Home</a>${infoPages.filter((p) => p !== page).map((p) => `<a href="/${p.slug}/">${esc(p.title)}</a>`).join("")}</footer></body></html>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="192x192" href="/brand/bookingpartner-app-icon-192.png">
+<link rel="apple-touch-icon" href="/brand/bookingpartner-app-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${fontLink}
+<style>${ROUTE_CSS}${INFO_CSS}</style>
+</head><body>
+<!-- Generated by scripts/build-pages.mjs from scripts/prelaunch-info.mjs. Edit those, not this file. -->
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/brand/bookingpartner-logo-on-light.svg" alt="BookingPartner.lk" width="1972" height="260"></a>
+  <div class="top-r"><a class="btn pri" href="/#early">${esc(T.en.navNotify)}</a></div>
+</div></header>
+<main class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">${esc(page.title)}</li></ol></nav>
+  <section class="hero">
+    <span class="eyebrow">${page.slug.startsWith("guides/") ? "Travel guide" : "BookingPartner.lk"}</span>
+    <h1>${esc(page.title)}</h1>
+    <p class="lede">${esc(page.description)}</p>
+  </section>
+  <div class="doc">
+${page.sections.map(([heading, body], i) => `    <section class="doc-row"><span class="doc-n">${String(i + 1).padStart(2, "0")}</span><h2>${esc(heading)}</h2><p>${body}</p></section>`).join("\n")}
+  </div>
+  <section class="notify">
+    <h2>Booking opens soon.</h2>
+    <p>Leave your number on the home page and we'll send one SMS the day seats go on sale. No sign-up or password needed.</p>
+    <div class="ctas"><a class="btn pri" href="/#early">${esc(T.en.navNotify)}</a><a class="btn alt" href="/#routes">See the first routes</a></div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <span>${esc(T.en.fCopy)}</span>
+  <nav class="foot-links" aria-label="More pages"><a href="/">Home</a>${infoPages.filter((p) => p !== page).map((p) => `<a href="/${p.slug}/">${esc(p.title)}</a>`).join("")}</nav>
+</div></footer>
+</body></html>
 `);
 }
 const group = (fn) => C.LANGS.map((l) => `  <url>
